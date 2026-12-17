@@ -8,6 +8,7 @@ import {
   Cpu,
   FlaskConical,
   FolderOpen,
+  FolderSearch,
   Layers,
   Menu,
   Minus,
@@ -31,6 +32,7 @@ import {
   DEFAULT_NEWS,
   DEFAULT_SERVERS,
   DEFAULT_SETTINGS,
+  LEGACY_MOCK_INSTANCE_IDS,
   METRO_THEMES,
   METRO_TILE_COLORS,
   SYSTEM_TILE_DEFAULTS,
@@ -48,6 +50,7 @@ import {
   openGameDirectory,
   pingServer,
   savePersistedState,
+  scanRealInstances,
   subscribeNativeLogs,
   windowControls,
 } from './services/launcherBridge';
@@ -83,6 +86,7 @@ import {
   PlayerHeadAvatar,
   StartScreenPattern,
 } from './components/MinecraftArt';
+import { OnboardingWizard } from './components/OnboardingWizard';
 import { SettingsView, type SettingsTab } from './components/SettingsView';
 import {
   ConsoleSubview,
@@ -107,9 +111,20 @@ interface LaunchState {
 const SIZE_ORDER: TileSize[] = ['medium', 'wide', 'tall', 'large'];
 const ANIM_ORDER: LiveAnimation[] = ['flip-y', 'flip', 'slide', 'peek', 'none'];
 
+function getContrastText(hex: string): string {
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) return '#ffffff';
+  const r = Number.parseInt(clean.slice(0, 2), 16);
+  const g = Number.parseInt(clean.slice(2, 4), 16);
+  const b = Number.parseInt(clean.slice(4, 6), 16);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance > 0.62 ? '#111111' : '#ffffff';
+}
+
 export const App: React.FC = () => {
   const [instances, setInstances] = useState<MinecraftInstance[]>(DEFAULT_INSTANCES);
-  const [activeInstanceId, setActiveInstanceId] = useState<string>(DEFAULT_INSTANCES[0].id);
+  const [activeInstanceId, setActiveInstanceId] = useState<string>('');
+  const [scanningInstances, setScanningInstances] = useState(false);
   const [accounts, setAccounts] = useState<PlayerAccount[]>(DEFAULT_ACCOUNTS);
   const [activeAccountId, setActiveAccountId] = useState<string>(DEFAULT_ACCOUNTS[0].id);
   const [servers, setServers] = useState<ServerEntry[]>(DEFAULT_SERVERS);
@@ -256,20 +271,68 @@ export const App: React.FC = () => {
     setLoadingNews(false);
   }, [addLog]);
 
+  const handleScanRealInstances = useCallback(
+    async (dirOverride?: string) => {
+      setScanningInstances(true);
+      const targetDir = dirOverride || settings.gameDir;
+      const res = await scanRealInstances(targetDir);
+      setScanningInstances(false);
+      if (res.ok) {
+        setInstances((prev) => {
+          const existingIds = new Set(prev.map((i) => i.id));
+          const merged = [...prev];
+          for (const found of res.instances) {
+            if (!existingIds.has(found.id)) {
+              merged.push(found);
+            }
+          }
+          return merged;
+        });
+        if (res.instances.length > 0) {
+          addLog('success', `Найдено реальных сборок в ${res.scannedDir}: ${res.instances.length}.`);
+        } else {
+          addLog('info', `Сканирование ${res.scannedDir}: установленных версий не обнаружено.`);
+        }
+        return res.instances;
+      }
+      addLog('warn', `Ошибка сканирования сборок: ${res.error || 'недоступно'}`);
+      return [];
+    },
+    [settings.gameDir, addLog]
+  );
+
   useEffect(() => {
     let active = true;
     (async () => {
       const [saved, sys] = await Promise.all([loadPersistedState(), getSystemInfo()]);
       if (!active) return;
       setSystemInfo(sys);
+      let effectiveDir = sys.defaultGameDir;
+      let existingReal: MinecraftInstance[] = [];
+
       if (saved) {
-        if (saved.instances?.length) setInstances(saved.instances);
-        if (saved.activeInstanceId) setActiveInstanceId(saved.activeInstanceId);
+        if (saved.instances?.length) {
+          existingReal = saved.instances.filter((i) => !LEGACY_MOCK_INSTANCE_IDS.has(i.id));
+        }
+        if (saved.activeInstanceId && !LEGACY_MOCK_INSTANCE_IDS.has(saved.activeInstanceId)) {
+          setActiveInstanceId(saved.activeInstanceId);
+        }
         if (saved.accounts?.length) setAccounts(saved.accounts);
         if (saved.activeAccountId) setActiveAccountId(saved.activeAccountId);
         if (saved.servers?.length) setServers(saved.servers);
         if (saved.mods?.length) setMods(saved.mods);
-        if (saved.settings) setSettings({ ...DEFAULT_SETTINGS, ...saved.settings });
+        if (saved.settings) {
+          const validThemeId = METRO_THEMES.some((t) => t.id === saved.settings.themeId)
+            ? saved.settings.themeId
+            : METRO_THEMES[0].id;
+          const mergedSettings = {
+            ...DEFAULT_SETTINGS,
+            ...saved.settings,
+            themeId: validThemeId,
+          };
+          setSettings(mergedSettings);
+          effectiveDir = mergedSettings.gameDir || sys.defaultGameDir;
+        }
         if (saved.tileOverrides) setTileOverrides(saved.tileOverrides);
       } else {
         setSettings((prev) => ({
@@ -277,6 +340,19 @@ export const App: React.FC = () => {
           gameDir: sys.defaultGameDir,
           javaPath: sys.javaPath || 'java',
         }));
+      }
+
+      // Scan real installed versions from .minecraft/versions
+      const scanned = await scanRealInstances(effectiveDir);
+      if (!active) return;
+      const existingIds = new Set(existingReal.map((i) => i.id));
+      const mergedInstances = [...existingReal];
+      for (const found of scanned.instances) {
+        if (!existingIds.has(found.id)) mergedInstances.push(found);
+      }
+      setInstances(mergedInstances);
+      if (mergedInstances.length > 0) {
+        setActiveInstanceId((prev) => prev || mergedInstances[0].id);
       }
       setHydrated(true);
     })();
@@ -362,6 +438,9 @@ export const App: React.FC = () => {
   );
 
   const effectiveAccent = settings.customAccent || currentTheme.accent;
+  const effectiveAccentFg = settings.customAccent
+    ? getContrastText(settings.customAccent)
+    : currentTheme.accentText;
 
   const activeAccount = useMemo(
     () => accounts.find((a) => a.id === activeAccountId) || accounts[0],
@@ -856,9 +935,11 @@ export const App: React.FC = () => {
       setActiveFlyout('system');
     } else if (action === 'share') {
       const currentInst = instances.find((i) => i.id === activeInstanceId) || instances[0];
-      const text = `MetroCraft 1.0 | Сборка: ${currentInst.name} (MC ${currentInst.version}, ${currentInst.loader}) | Тема: ${currentTheme.name}`;
+      const text = currentInst
+        ? `MetroCraft 1.1 | Сборка: ${currentInst.name} (MC ${currentInst.version}, ${currentInst.loader}) | Тема: ${currentTheme.name}`
+        : `MetroCraft 1.1 | Тема: ${currentTheme.name} | Игрок: ${activeAccount.username}`;
       navigator.clipboard?.writeText(text).catch(() => {});
-      pushToast('Скопировано в буфер', 'Конфигурация активной сборки готова к отправке.');
+      pushToast('Скопировано в буфер', 'Конфигурация лаунчера готова к отправке.');
     }
   };
 
@@ -988,6 +1069,7 @@ export const App: React.FC = () => {
           '--metro-bg-mid': currentTheme.bgMid || currentTheme.bgStart,
           '--metro-bg-end': currentTheme.bgEnd,
           '--metro-accent': effectiveAccent,
+          '--metro-accent-fg': effectiveAccentFg,
           '--metro-accent-2': currentTheme.accentSecondary,
           '--metro-pattern': currentTheme.patternColor,
           '--metro-text': currentTheme.textColor,
@@ -1012,7 +1094,7 @@ export const App: React.FC = () => {
         <div className="metro-titlebar-brand">
           <span style={{ fontWeight: 600, color: '#fff' }}>MetroCraft</span>
           <span>Launcher</span>
-          <span className="metro-alpha-badge">1.0 Global</span>
+          <span className="metro-alpha-badge">1.1</span>
         </div>
         <div className="metro-window-controls">
           {isElectronEnv() && (
@@ -1046,7 +1128,7 @@ export const App: React.FC = () => {
         </div>
       </div>
 
-      {/* Windows 8 Header */}
+      {/* Metro Header */}
       <header className="metro-header">
         <div className="metro-header-left">
           {view !== 'start' && (
@@ -1143,12 +1225,12 @@ export const App: React.FC = () => {
                             <div className="metro-progress-track">
                               <div className="metro-progress-fill" style={{ width: `${launchState.progress}%` }} />
                             </div>
-                            <div className="win8-dots" aria-hidden="true">
-                              <span className="win8-dot" />
-                              <span className="win8-dot" />
-                              <span className="win8-dot" />
-                              <span className="win8-dot" />
-                              <span className="win8-dot" />
+                            <div className="metro-dots" aria-hidden="true">
+                              <span className="metro-dot" />
+                              <span className="metro-dot" />
+                              <span className="metro-dot" />
+                              <span className="metro-dot" />
+                              <span className="metro-dot" />
                             </div>
                           </div>
                         </div>,
@@ -1268,6 +1350,80 @@ export const App: React.FC = () => {
                   );
                 })}
 
+                {/* Empty state when no real instances exist yet */}
+                {instances.length === 0 && (
+                  <MetroTile
+                    color="#0050EF"
+                    size="large"
+                    label="Нет установленных сборок"
+                    liveEnabled={false}
+                    animation="none"
+                    tileStyle="gradient"
+                    showFlipButton={false}
+                    tiltEnabled={settings.tileTiltEnabled}
+                    showLabel={settings.showTileLabels}
+                    reducedMotion={settings.reducedMotion}
+                    ariaLabel="Создать первую реальную сборку Minecraft"
+                    faces={[
+                      <div
+                        key="empty-inst"
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          justifyContent: 'space-between',
+                          height: '100%',
+                          paddingBottom: 26,
+                        }}
+                      >
+                        <div>
+                          <div className="hero-version-tag">ТОЛЬКО РЕАЛЬНЫЕ СБОРКИ</div>
+                          <div className="hero-title">Сборки не найдены</div>
+                          <div style={{ fontSize: 12.5, opacity: 0.9, marginTop: 8, lineHeight: 1.38 }}>
+                            В папке .minecraft/versions пока нет версий. Создайте сборку или отсканируйте диск.
+                          </div>
+                        </div>
+                        <span className="hero-play-cta">
+                          <Plus size={15} />
+                          Создать сборку
+                        </span>
+                      </div>,
+                    ]}
+                    onClick={() => {
+                      sfx('click');
+                      openCreateInstance();
+                    }}
+                  />
+                )}
+
+                {/* Scan Real .minecraft Directory Tile */}
+                <MetroTile
+                  color="#008299"
+                  size="medium"
+                  label={scanningInstances ? 'Сканирование…' : 'Сканировать .minecraft'}
+                  liveEnabled={false}
+                  animation="none"
+                  showFlipButton={false}
+                  tiltEnabled={settings.tileTiltEnabled}
+                  showLabel={settings.showTileLabels}
+                  reducedMotion={settings.reducedMotion}
+                  ariaLabel="Сканировать реальные сборки в папке .minecraft"
+                  faces={[
+                    <div key="scan" className="metro-tile-center-icon">
+                      <FolderSearch size={40} strokeWidth={1.6} />
+                    </div>,
+                  ]}
+                  onClick={async () => {
+                    sfx('click');
+                    const found = await handleScanRealInstances();
+                    pushToast(
+                      'Сканирование завершено',
+                      found.length > 0
+                        ? `Найдено реальных сборок: ${found.length}.`
+                        : 'Новых версий в папке .minecraft/versions не найдено.'
+                    );
+                  }}
+                />
+
                 {/* Add New Instance Tile */}
                 <MetroTile
                   color="#2D2D30"
@@ -1310,10 +1466,21 @@ export const App: React.FC = () => {
                         <span>{item.tag}</span>
                         <span>{item.date}</span>
                       </div>
-                      <div style={{ fontSize: 15, fontWeight: 600, lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      <div style={{ fontSize: 14.5, fontWeight: 600, lineHeight: 1.22, overflowWrap: 'break-word' }}>
                         {item.title}
                       </div>
-                      <div style={{ fontSize: 11.5, opacity: 0.88, lineHeight: 1.28 }}>
+                      <div
+                        style={{
+                          fontSize: 11.5,
+                          opacity: 0.9,
+                          lineHeight: 1.3,
+                          display: '-webkit-box',
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: 'vertical',
+                          overflow: 'hidden',
+                          overflowWrap: 'break-word',
+                        }}
+                      >
                         {item.subtitle}
                       </div>
                     </div>
@@ -1664,12 +1831,17 @@ export const App: React.FC = () => {
           onResetSettings={() => {
             setSettings({
               ...DEFAULT_SETTINGS,
+              onboardingCompleted: true,
               gameDir: systemInfo.defaultGameDir,
               javaPath: systemInfo.javaPath || 'java',
             });
             pushToast('Настройки сброшены', 'Восстановлены параметры по умолчанию.');
           }}
           onTestSound={() => playMetroSound('launch', true, settings.uiSoundVolume)}
+          onRestartOnboarding={() => {
+            updateSettings({ onboardingCompleted: false });
+            setView('start');
+          }}
         />
       )}
 
@@ -1745,7 +1917,7 @@ export const App: React.FC = () => {
         />
       )}
 
-      {/* Windows 8 Bottom App Bar (works for ALL tiles!) */}
+      {/* Metro Bottom App Bar (works for ALL tiles!) */}
       <AppBar
         selectedTile={selectedTileTarget}
         onLaunchOrOpen={() => {
@@ -1765,10 +1937,10 @@ export const App: React.FC = () => {
         onClear={() => setSelectedTileId(null)}
       />
 
-      {/* Windows 8 Right-Edge Charms Bar */}
+      {/* Metro Right-Edge Charms Bar */}
       <CharmsBar open={charmsOpen} onOpenChange={setCharmsOpen} onAction={handleCharmAction} />
 
-      {/* Windows 8 Right-Side Flyouts */}
+      {/* Metro Right-Side Flyouts */}
       <Flyouts
         activeFlyout={activeFlyout}
         onClose={() => setActiveFlyout(null)}
@@ -2169,7 +2341,7 @@ export const App: React.FC = () => {
         </form>
       </MetroDialog>
 
-      {/* Windows 8 Toast Notifications */}
+      {/* Metro Toast Notifications */}
       <div className="metro-toast-stack" role="status" aria-live="polite">
         {toasts.map((t) => (
           <button
@@ -2184,6 +2356,28 @@ export const App: React.FC = () => {
           </button>
         ))}
       </div>
+
+      {/* First-Run Onboarding Wizard (v1.1) */}
+      <OnboardingWizard
+        open={hydrated && !settings.onboardingCompleted}
+        settings={settings}
+        systemInfo={systemInfo}
+        activeAccount={activeAccount}
+        foundInstancesCount={instances.length}
+        scanning={scanningInstances}
+        onUpdateSettings={updateSettings}
+        onUpdateAccount={(patch) => {
+          setAccounts((prev) =>
+            prev.map((a) => (a.id === activeAccount.id ? { ...a, ...patch } : a))
+          );
+        }}
+        onScanInstances={() => handleScanRealInstances()}
+        onFinish={() => {
+          updateSettings({ onboardingCompleted: true });
+          sfx('launch');
+          pushToast('Добро пожаловать!', 'Первоначальная настройка завершена.', effectiveAccent);
+        }}
+      />
     </div>
   );
 };

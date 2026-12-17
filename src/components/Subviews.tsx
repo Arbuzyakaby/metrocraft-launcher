@@ -68,7 +68,7 @@ function getVersionVisuals(v: MojangVersion): {
   return { bg: '#047857', icon: 'grass', typeLabel: 'РЕЛИЗ' };
 }
 
-/* ---------- 1. All Versions (Beautiful Windows 8 Version Tiles) ---------- */
+/* ---------- 1. All Versions (Metro Version Tiles) ---------- */
 export const VersionsSubview: React.FC<{
   versions: MojangVersion[];
   fabricGameSet: Set<string>;

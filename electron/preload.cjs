@@ -38,6 +38,7 @@ contextBridge.exposeInMainWorld('metroApi', {
   },
   mc: {
     getManifest: () => ipcRenderer.invoke('mc:manifest'),
+    scanInstances: (gameDir) => ipcRenderer.invoke('mc:scanInstances', gameDir),
     pingServer: (host, port) => ipcRenderer.invoke('mc:pingServer', host, port),
     launch: (payload) => ipcRenderer.invoke('mc:launch', payload),
     onLog: (callback) => {

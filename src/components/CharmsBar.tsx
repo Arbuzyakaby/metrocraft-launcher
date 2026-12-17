@@ -56,7 +56,7 @@ export const CharmsBar: React.FC<CharmsBarProps> = ({ open, onOpenChange, onActi
 
       <aside
         className={`charms-bar ${open ? 'is-open' : ''}`}
-        aria-label="Панель чудо-кнопок Windows 8"
+        aria-label="Панель чудо-кнопок Metro"
         aria-hidden={!open}
         onMouseLeave={() => onOpenChange(false)}
       >

@@ -184,6 +184,93 @@ ipcMain.handle('fs:openExternal', async (_event, url) => {
   }
 });
 
+// Real installed Minecraft versions scanner (reads <gameDir>/versions/*)
+ipcMain.handle('mc:scanInstances', (_event, gameDir) => {
+  const baseDir =
+    typeof gameDir === 'string' && gameDir.trim().length > 0 ? gameDir.trim() : DEFAULT_MC_DIR;
+  const versionsDir = path.join(baseDir, 'versions');
+  try {
+    if (!fs.existsSync(versionsDir)) {
+      return { ok: true, instances: [], scannedDir: versionsDir };
+    }
+    const entries = fs.readdirSync(versionsDir, { withFileTypes: true }).filter((d) => d.isDirectory());
+    const colors = ['#008A00', '#00ABA9', '#0050EF', '#6A00FF', '#D24726', '#A20025', '#2D89EF'];
+    const instances = [];
+
+    for (let idx = 0; idx < entries.length; idx++) {
+      const folder = entries[idx].name;
+      const folderPath = path.join(versionsDir, folder);
+      const jsonPath = path.join(folderPath, `${folder}.json`);
+      if (!fs.existsSync(jsonPath)) continue;
+
+      let loader = 'vanilla';
+      let version = folder;
+      let fabricLoaderVersion;
+      const lower = folder.toLowerCase();
+
+      if (lower.includes('fabric')) {
+        loader = 'fabric';
+        const match = folder.match(/fabric-loader-([\d.]+)-(.+)/i);
+        if (match) {
+          fabricLoaderVersion = match[1];
+          version = match[2];
+        }
+      } else if (lower.includes('neoforge')) {
+        loader = 'neoforge';
+      } else if (lower.includes('forge')) {
+        loader = 'forge';
+      } else if (lower.includes('quilt')) {
+        loader = 'quilt';
+      }
+
+      let lastPlayed = 'Установлена';
+      try {
+        const stat = fs.statSync(jsonPath);
+        lastPlayed = stat.mtime.toLocaleDateString('ru-RU');
+      } catch {
+        // ignore stat errors
+      }
+
+      const iconType =
+        loader === 'fabric'
+          ? 'diamond'
+          : loader === 'forge' || loader === 'neoforge'
+            ? 'redstone'
+            : loader === 'quilt'
+              ? 'amethyst'
+              : 'grass';
+
+      instances.push({
+        id: `real-${folder}`,
+        name: folder,
+        version,
+        loader,
+        fabricLoaderVersion,
+        color: colors[idx % colors.length],
+        size: idx === 0 ? 'large' : idx === 1 ? 'wide' : 'medium',
+        liveEnabled: true,
+        animation: 'flip-y',
+        tileStyle: idx === 0 ? 'gradient' : 'solid',
+        backNote: `Реальная установка · ${folder}`,
+        lastPlayed,
+        playTimeHours: 0,
+        modsCount: 0,
+        iconType,
+        pinned: true,
+      });
+    }
+
+    return { ok: true, instances, scannedDir: versionsDir };
+  } catch (err) {
+    return {
+      ok: false,
+      instances: [],
+      scannedDir: versionsDir,
+      error: err instanceof Error ? err.message : String(err),
+    };
+  }
+});
+
 // Fabric Meta API
 ipcMain.handle('fabric:loaders', async () => {
   const res = await fetch('https://meta.fabricmc.net/v2/versions/loader', {

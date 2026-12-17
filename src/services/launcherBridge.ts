@@ -95,6 +95,22 @@ export async function fetchMojangManifest(): Promise<{ manifest: MojangManifest;
   }
 }
 
+export async function scanRealInstances(gameDir?: string): Promise<{
+  ok: boolean;
+  instances: MinecraftInstance[];
+  scannedDir: string;
+  error?: string;
+}> {
+  if (window.metroApi?.mc?.scanInstances) {
+    return await window.metroApi.mc.scanInstances(gameDir);
+  }
+  return {
+    ok: true,
+    instances: [],
+    scannedDir: gameDir || '.minecraft/versions',
+  };
+}
+
 export async function openGameDirectory(dirPath: string): Promise<{ ok: boolean; path: string; note?: string }> {
   if (window.metroApi) {
     return await window.metroApi.fs.openGameDir(dirPath);

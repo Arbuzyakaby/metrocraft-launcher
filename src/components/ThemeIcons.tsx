@@ -6,7 +6,7 @@ export const ThemeIcon: React.FC<{ iconId: ThemeIconId; size?: number }> = ({
   size = 44,
 }) => {
   switch (iconId) {
-    case 'win8-teal':
+    case 'metro-teal':
       return (
         <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
           <rect x="4" y="4" width="18" height="18" fill="#00D8D6" />

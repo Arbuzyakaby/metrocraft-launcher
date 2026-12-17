@@ -10,111 +10,17 @@ import type {
 } from '../types/launcher';
 export { METRO_THEMES, METRO_TILE_COLORS } from './themes';
 
-export const DEFAULT_INSTANCES: MinecraftInstance[] = [
-  {
-    id: 'inst-vanilla-latest',
-    name: 'Minecraft 1.21.4',
-    version: '1.21.4',
-    loader: 'vanilla',
-    color: '#008A00',
-    size: 'large',
-    liveEnabled: true,
-    animation: 'flip-y',
-    tileStyle: 'gradient',
-    backNote: 'Основной мир выживания · The Garden Awakens',
-    lastPlayed: 'Сегодня, 07:40',
-    playTimeHours: 142.5,
-    modsCount: 0,
-    iconType: 'grass',
-    pinned: true,
-  },
-  {
-    id: 'inst-fabric-sodium',
-    name: 'Fabric + Sodium',
-    version: '1.21.1',
-    loader: 'fabric',
-    fabricLoaderVersion: '0.20.1',
-    color: '#00ABA9',
-    size: 'wide',
-    liveEnabled: true,
-    animation: 'flip-y',
-    tileStyle: 'solid',
-    backNote: 'Максимум FPS · Iris + Sodium + Lithium',
-    lastPlayed: 'Вчера, 23:15',
-    playTimeHours: 89.2,
-    modsCount: 18,
-    iconType: 'diamond',
-    pinned: true,
-  },
-  {
-    id: 'inst-forge-tech',
-    name: 'Forge Create Tech',
-    version: '1.20.1',
-    loader: 'forge',
-    color: '#D24726',
-    size: 'medium',
-    liveEnabled: true,
-    animation: 'flip',
-    tileStyle: 'solid',
-    backNote: 'Шестерни, поезда и фабрики',
-    lastPlayed: '3 дня назад',
-    playTimeHours: 214.0,
-    modsCount: 64,
-    iconType: 'redstone',
-    pinned: true,
-  },
-  {
-    id: 'inst-snapshot',
-    name: 'Snapshot Lab',
-    version: '25w06a',
-    loader: 'vanilla',
-    color: '#6A00FF',
-    size: 'medium',
-    liveEnabled: true,
-    animation: 'slide',
-    tileStyle: 'solid',
-    backNote: 'Тест новых механик и снапшотов',
-    lastPlayed: 'Неделю назад',
-    playTimeHours: 12.4,
-    modsCount: 0,
-    iconType: 'ender',
-    pinned: true,
-  },
-  {
-    id: 'inst-neoforge-rpg',
-    name: 'NeoForge RPG',
-    version: '1.21.1',
-    loader: 'neoforge',
-    color: '#A20025',
-    size: 'medium',
-    liveEnabled: true,
-    animation: 'flip-y',
-    tileStyle: 'gradient',
-    backNote: 'Боссы, данжи и магия',
-    lastPlayed: '2 дня назад',
-    playTimeHours: 53.8,
-    modsCount: 42,
-    iconType: 'sword',
-    pinned: true,
-  },
-  {
-    id: 'inst-skyblock-pvp',
-    name: 'PvP 1.8.9 Classic',
-    version: '1.8.9',
-    loader: 'fabric',
-    color: '#0050EF',
-    size: 'medium',
-    liveEnabled: true,
-    animation: 'flip',
-    tileStyle: 'solid',
-    backNote: 'BedWars & SkyWars · 240+ FPS',
-    lastPlayed: '5 дней назад',
-    playTimeHours: 76.1,
-    modsCount: 9,
-    iconType: 'beacon',
-    pinned: true,
-  },
-];
+export const LEGACY_MOCK_INSTANCE_IDS = new Set([
+  'inst-vanilla-latest',
+  'inst-fabric-sodium',
+  'inst-forge-tech',
+  'inst-snapshot',
+  'inst-neoforge-rpg',
+  'inst-skyblock-pvp',
+]);
+
+// No mock instances — only real installed/created Minecraft instances are shown
+export const DEFAULT_INSTANCES: MinecraftInstance[] = [];
 
 export const SYSTEM_TILE_IDS = [
   'sys-news',
@@ -438,7 +344,7 @@ export const DEFAULT_MODS: ModItem[] = [
 
 export const DEFAULT_SETTINGS: LauncherSettings = {
   // Appearance & Themes
-  themeId: 'win8-teal',
+  themeId: 'metro-teal',
   patternId: 'waves',
   patternOpacity: 0.9,
   customAccent: '',
@@ -510,6 +416,7 @@ export const DEFAULT_SETTINGS: LauncherSettings = {
   openConsoleOnError: false,
   hardwareAcceleration: true,
   quickNotes: 'База: X 412, Y 68, Z -1090 · Портал в Энд: X -820, Z 340',
+  onboardingCompleted: false,
 };
 
 export function createInitialLogs(): LogEntry[] {
@@ -519,13 +426,13 @@ export function createInitialLogs(): LogEntry[] {
       id: 'log-1',
       timestamp: now,
       level: 'info',
-      message: 'MetroCraft Launcher 1.0 Global Update инициализирован.',
+      message: 'MetroCraft Launcher 1.1 инициализирован.',
     },
     {
       id: 'log-2',
       timestamp: now,
       level: 'success',
-      message: 'Загружены 14 тем (включая нестандартные), 3D-переворот плиток и 45+ настроек.',
+      message: 'Загружены 14 тем, 3D-переворот плиток, мастер настройки и сканер реальных сборок.',
     },
   ];
 }

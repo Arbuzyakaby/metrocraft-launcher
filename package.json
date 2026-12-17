@@ -1,7 +1,7 @@
 {
   "name": "metrocraft-launcher",
-  "version": "1.0.0",
-  "description": "Windows 8 Metro-style Minecraft Launcher with Live Tiles",
+  "version": "1.1.0",
+  "description": "Metro-style Minecraft Launcher with 3D Live Tiles",
   "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite",
@@ -9,7 +9,44 @@
     "preview": "vite preview",
     "electron:dev": "concurrently -k \"npm run dev\" \"wait-on http://localhost:5173 && electron .\"",
     "electron:start": "npm run build && electron .",
+    "dist:all": "npm run build && electron-builder --win nsis portable",
+    "dist:installer": "npm run build && electron-builder --win nsis",
+    "dist:portable": "npm run build && electron-builder --win portable",
     "typecheck": "tsc --noEmit"
+  },
+  "build": {
+    "appId": "com.metrocraft.launcher",
+    "productName": "MetroCraft Launcher",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "artifactName": "MetroCraft-Launcher-${version}-Setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "MetroCraft-Launcher-${version}-Portable.${ext}"
+    }
   },
   "dependencies": {
     "lucide-react": "^0.511.0",
@@ -23,6 +60,7 @@
     "@vitejs/plugin-react": "^4.5.0",
     "concurrently": "^9.1.2",
     "electron": "^36.2.1",
+    "electron-builder": "^26.18.0",
     "typescript": "^5.8.3",
     "vite": "^6.3.5",
     "wait-on": "^8.0.3"

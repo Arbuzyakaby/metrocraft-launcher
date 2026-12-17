@@ -36,7 +36,7 @@ export type PatternId =
 export type ThemeCategory = 'classic' | 'nonstandard' | 'atmospheric' | 'retro';
 
 export type ThemeIconId =
-  | 'win8-teal'
+  | 'metro-teal'
   | 'cyberpunk'
   | 'frutiger-aero'
   | 'retro-crt'
@@ -62,6 +62,7 @@ export interface MetroTheme {
   bgMid?: string;
   bgEnd: string;
   accent: string;
+  accentText: string;
   accentSecondary: string;
   patternColor: string;
   defaultPattern: PatternId;
@@ -260,6 +261,7 @@ export interface LauncherSettings {
   openConsoleOnError: boolean;
   hardwareAcceleration: boolean;
   quickNotes: string;
+  onboardingCompleted: boolean;
 }
 
 export interface SystemInfo {
@@ -366,6 +368,12 @@ declare global {
       };
       mc: {
         getManifest: () => Promise<MojangManifest>;
+        scanInstances: (gameDir?: string) => Promise<{
+          ok: boolean;
+          instances: MinecraftInstance[];
+          scannedDir: string;
+          error?: string;
+        }>;
         pingServer: (
           host: string,
           port?: number

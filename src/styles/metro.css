@@ -1,14 +1,15 @@
 /* =========================================================
-   MetroCraft Launcher — Authentic Windows 8 Modern UI CSS
+   MetroCraft Launcher — Modern Metro UI CSS
    ========================================================= */
 
 :root {
   --metro-bg-start: #004b50;
   --metro-bg-end: #002f35;
   --metro-accent: #00aba9;
+  --metro-accent-fg: #ffffff;
   --metro-pattern: rgba(0, 210, 200, 0.11);
   --metro-text: #ffffff;
-  --metro-text-muted: rgba(255, 255, 255, 0.74);
+  --metro-text-muted: rgba(255, 255, 255, 0.84);
   --metro-surface-dark: #111111;
   --metro-surface-panel: #1a1a1a;
   --metro-border: rgba(255, 255, 255, 0.22);
@@ -95,10 +96,10 @@ textarea {
 
 .metro-alpha-badge {
   background: var(--metro-accent);
-  color: #ffffff;
+  color: var(--metro-accent-fg, #ffffff);
   font-size: 10px;
-  font-weight: 600;
-  padding: 1px 6px;
+  font-weight: 700;
+  padding: 2px 7px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -450,7 +451,7 @@ textarea {
   outline-offset: -3px;
 }
 
-/* Windows 8 top-right selection dog-ear triangle */
+/* Metro top-right selection dog-ear triangle */
 .metro-tile-check {
   position: absolute;
   top: 0;
@@ -558,11 +559,13 @@ textarea {
 
 .metro-tile-footer {
   position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 8px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 16px 10px 8px 10px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.56) 0%, rgba(0, 0, 0, 0.22) 65%, rgba(0, 0, 0, 0) 100%);
   display: flex;
-  align-items: baseline;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 6px;
   z-index: 5;
@@ -573,20 +576,26 @@ textarea {
   flex: 1;
   min-width: 0;
   font-size: 12.5px;
-  font-weight: 400;
-  line-height: 1.2;
-  white-space: nowrap;
+  font-weight: 500;
+  line-height: 1.18;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.38);
+  overflow-wrap: break-word;
+  word-break: break-word;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
 }
 
 .metro-tile-badge {
   flex-shrink: 0;
   font-size: 11px;
-  font-weight: 600;
-  opacity: 0.92;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  font-weight: 700;
+  opacity: 0.96;
+  background: rgba(0, 0, 0, 0.34);
+  padding: 1px 5px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
 .live-log-clamp {
@@ -606,7 +615,7 @@ textarea {
   inset: 0;
   display: grid;
   place-items: center;
-  padding-bottom: 16px;
+  padding-bottom: 24px;
 }
 
 /* Active Instance Play Overlay */
@@ -632,35 +641,36 @@ textarea {
 }
 
 .hero-title {
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 300;
-  line-height: 1.15;
+  line-height: 1.18;
   margin: 4px 0 0 0;
+  overflow-wrap: break-word;
 }
 
-/* Windows 8 Indeterminate Progress Dots */
-.win8-dots {
+/* Metro Indeterminate Progress Dots */
+.metro-dots {
   position: relative;
   width: 100%;
   height: 6px;
   overflow: hidden;
 }
 
-.win8-dot {
+.metro-dot {
   position: absolute;
   width: 5px;
   height: 5px;
   background: #ffffff;
   left: -10px;
-  animation: win8DotMove 2.2s cubic-bezier(0.25, 0.8, 0.75, 0.2) infinite;
+  animation: metroDotMove 2.2s cubic-bezier(0.25, 0.8, 0.75, 0.2) infinite;
 }
 
-.win8-dot:nth-child(2) { animation-delay: 0.16s; }
-.win8-dot:nth-child(3) { animation-delay: 0.32s; }
-.win8-dot:nth-child(4) { animation-delay: 0.48s; }
-.win8-dot:nth-child(5) { animation-delay: 0.64s; }
+.metro-dot:nth-child(2) { animation-delay: 0.16s; }
+.metro-dot:nth-child(3) { animation-delay: 0.32s; }
+.metro-dot:nth-child(4) { animation-delay: 0.48s; }
+.metro-dot:nth-child(5) { animation-delay: 0.64s; }
 
-@keyframes win8DotMove {
+@keyframes metroDotMove {
   0% { left: -10%; opacity: 0; }
   15% { opacity: 1; }
   85% { opacity: 1; }
@@ -712,7 +722,7 @@ textarea {
   background: rgba(255, 255, 255, 0.18);
 }
 
-/* ---------- Windows 8 App Bar (Bottom Slide-Up) ---------- */
+/* ---------- Metro App Bar (Bottom Slide-Up) ---------- */
 
 .metro-appbar {
   position: fixed;
@@ -778,7 +788,7 @@ textarea {
   color: rgba(255, 255, 255, 0.88);
 }
 
-/* ---------- Windows 8 Charms Bar (Right Edge) ---------- */
+/* ---------- Metro Charms Bar (Right Edge) ---------- */
 
 .charms-hotspot {
   position: fixed;
@@ -837,6 +847,7 @@ textarea {
 
 .charm-btn:hover {
   background: var(--metro-accent);
+  color: var(--metro-accent-fg, #ffffff);
 }
 
 .charm-btn span {
@@ -844,7 +855,7 @@ textarea {
   font-weight: 400;
 }
 
-/* Windows 8 Charms Clock Overlay (Bottom-Left) */
+/* Metro Charms Clock Overlay (Bottom-Left) */
 .charms-clock {
   position: fixed;
   left: 44px;
@@ -877,7 +888,7 @@ textarea {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* ---------- Windows 8 Right-Side Flyout ---------- */
+/* ---------- Metro Right-Side Flyout ---------- */
 
 .metro-flyout-backdrop {
   position: fixed;
@@ -911,6 +922,12 @@ textarea {
   gap: 14px;
   padding: 26px 26px 18px 26px;
   background: var(--metro-accent);
+  color: var(--metro-accent-fg, #ffffff);
+}
+
+.metro-flyout-header .metro-back-btn {
+  border-color: var(--metro-accent-fg, #ffffff);
+  color: var(--metro-accent-fg, #ffffff);
 }
 
 .metro-flyout-title {
@@ -1004,6 +1021,7 @@ textarea {
 .metro-btn.primary {
   background: var(--metro-accent);
   border-color: var(--metro-accent);
+  color: var(--metro-accent-fg, #ffffff);
 }
 
 .metro-btn.primary:hover {
@@ -1032,6 +1050,7 @@ textarea {
 
 .metro-pill-tab.active {
   background: var(--metro-accent);
+  color: var(--metro-accent-fg, #ffffff);
   font-weight: 600;
 }
 
@@ -1133,6 +1152,7 @@ dialog.metro-dialog::backdrop {
 
 .metro-dialog-header {
   background: var(--metro-accent);
+  color: var(--metro-accent-fg, #ffffff);
   padding: 18px 24px;
   display: flex;
   align-items: center;
@@ -1159,7 +1179,7 @@ dialog.metro-dialog::backdrop {
   padding: 0 24px 22px 24px;
 }
 
-/* ---------- Windows 8 Toast Notifications ---------- */
+/* ---------- Metro Toast Notifications ---------- */
 
 .metro-toast-stack {
   position: fixed;
@@ -1223,7 +1243,7 @@ dialog.metro-dialog::backdrop {
   box-shadow: inset 0 0 0 2px #000000;
 }
 
-/* ---------- Beautiful Windows 8 Version Tiles ---------- */
+/* ---------- Metro Version Tiles ---------- */
 
 .version-tiles-grid {
   display: grid;
@@ -1424,7 +1444,7 @@ dialog.metro-dialog::backdrop {
   .metro-subview,
   .metro-flyout,
   .metro-toast,
-  .win8-dot,
+  .metro-dot,
   .metro-tile,
   .metro-appbar,
   .charms-bar,
@@ -1789,4 +1809,101 @@ dialog.metro-dialog::backdrop {
   height: 4px;
   width: 100%;
   overflow: hidden;
+}
+
+/* =========================================================
+   v1.1 — Onboarding Wizard & Enhanced Readability
+   ========================================================= */
+
+.onboarding-overlay {
+  position: fixed;
+  inset: 30px 0 0 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  background: rgba(6, 10, 14, 0.72);
+  backdrop-filter: blur(14px);
+}
+
+.onboarding-card {
+  width: min(820px, 94vw);
+  max-height: 86vh;
+  background: rgba(16, 18, 22, 0.96);
+  border: 2px solid var(--metro-accent);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.onboarding-header {
+  background: var(--metro-accent);
+  color: var(--metro-accent-fg, #ffffff);
+  padding: 20px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.onboarding-header h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 300;
+}
+
+.onboarding-steps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.onboarding-step-dot {
+  width: 28px;
+  height: 6px;
+  background: rgba(0, 0, 0, 0.25);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.onboarding-step-dot.active {
+  background: var(--metro-accent-fg, #ffffff);
+  transform: scaleY(1.25);
+}
+
+.onboarding-body {
+  padding: 24px 28px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+
+.onboarding-footer {
+  padding: 16px 28px 22px 28px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.onboarding-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.metro-tile-flip-btn:hover {
+  color: var(--metro-accent-fg, #ffffff);
+}
+
+.metro-toast-body,
+.settings-card p,
+.theme-card-name,
+.theme-card-sub {
+  overflow-wrap: break-word;
+  word-break: break-word;
 }

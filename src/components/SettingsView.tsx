@@ -55,10 +55,11 @@ interface SettingsViewProps {
   onImportConfig: (rawJson: string) => void;
   onResetSettings: () => void;
   onTestSound: () => void;
+  onRestartOnboarding: () => void;
 }
 
 const PATTERNS: Array<{ id: PatternId; label: string }> = [
-  { id: 'waves', label: 'Волны Win8' },
+  { id: 'waves', label: 'Волны Metro' },
   { id: 'chevrons', label: 'Шевроны' },
   { id: 'circuits', label: 'Микросхемы' },
   { id: 'blocks', label: 'Блоки' },
@@ -111,6 +112,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onImportConfig,
   onResetSettings,
   onTestSound,
+  onRestartOnboarding,
 }) => {
   const [tab, setTab] = useState<SettingsTab>(initialTab);
   const [themeFilter, setThemeFilter] = useState<'all' | ThemeCategory>('all');
@@ -229,7 +231,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                           {t.badge && (
                             <span
                               className="theme-card-badge"
-                              style={{ background: t.accent, color: t.accent === '#FCEE09' ? '#111' : '#fff' }}
+                              style={{ background: t.accent, color: t.accentText }}
                             >
                               {t.badge}
                             </span>
@@ -338,7 +340,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       value={settings.cornerStyle}
                       onChange={(e) => onUpdateSettings({ cornerStyle: e.target.value as CornerStyle })}
                     >
-                      <option value="sharp">Острые углы (Windows 8)</option>
+                      <option value="sharp">Острые углы (Классика Metro)</option>
                       <option value="soft">Мягкие (6px)</option>
                       <option value="rounded">Округлые (14px)</option>
                     </select>
@@ -415,7 +417,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     >
                       <option value="flip-y">3D Переворот (Горизонтальный Y)</option>
                       <option value="flip">3D Переворот (Вертикальный X)</option>
-                      <option value="slide">Слайд вверх (Windows 8)</option>
+                      <option value="slide">Слайд вверх (Metro)</option>
                       <option value="peek">Шторка (Peek)</option>
                       <option value="none">Без анимации</option>
                     </select>
@@ -956,7 +958,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <div className="settings-card">
                 <h3>Уведомления и интеграции</h3>
                 <ToggleRow
-                  label="Всплывающие уведомления Windows 8 (Toasts)"
+                  label="Всплывающие уведомления (Toasts)"
                   checked={settings.toastsEnabled}
                   onChange={() => onUpdateSettings({ toastsEnabled: !settings.toastsEnabled })}
                 />
@@ -1073,6 +1075,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     style={{ display: 'none' }}
                     onChange={handleFileImport}
                   />
+                  <button type="button" className="metro-btn" onClick={onRestartOnboarding}>
+                    Запустить мастер настройки
+                  </button>
                   <button type="button" className="metro-btn danger" onClick={onResetSettings}>
                     <RotateCcw size={15} />
                     Сбросить все настройки

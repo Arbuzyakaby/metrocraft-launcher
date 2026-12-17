@@ -291,19 +291,19 @@ export const StartScreenPattern: React.FC<{
     >
       <defs>
         {patternId === 'waves' && (
-          <pattern id="win8-waves" width="180" height="180" patternUnits="userSpaceOnUse">
+          <pattern id="metro-waves" width="180" height="180" patternUnits="userSpaceOnUse">
             <path d="M0 90 Q45 30 90 90 T180 90" fill="none" stroke="var(--metro-pattern)" strokeWidth="26" />
             <path d="M0 150 Q45 90 90 150 T180 150" fill="none" stroke="var(--metro-pattern)" strokeWidth="12" />
           </pattern>
         )}
         {patternId === 'chevrons' && (
-          <pattern id="win8-chevrons" width="120" height="120" patternUnits="userSpaceOnUse">
+          <pattern id="metro-chevrons" width="120" height="120" patternUnits="userSpaceOnUse">
             <polyline points="0,60 60,12 120,60" fill="none" stroke="var(--metro-pattern)" strokeWidth="18" />
             <polyline points="0,112 60,64 120,112" fill="none" stroke="var(--metro-pattern)" strokeWidth="10" />
           </pattern>
         )}
         {patternId === 'circuits' && (
-          <pattern id="win8-circuits" width="140" height="140" patternUnits="userSpaceOnUse">
+          <pattern id="metro-circuits" width="140" height="140" patternUnits="userSpaceOnUse">
             <path
               d="M10 20 H60 L80 40 H130 M20 110 H50 L70 90 H120 M80 40 V90"
               fill="none"
@@ -315,19 +315,19 @@ export const StartScreenPattern: React.FC<{
           </pattern>
         )}
         {patternId === 'blocks' && (
-          <pattern id="win8-blocks" width="96" height="96" patternUnits="userSpaceOnUse">
+          <pattern id="metro-blocks" width="96" height="96" patternUnits="userSpaceOnUse">
             <rect x="6" y="6" width="38" height="38" fill="var(--metro-pattern)" />
             <rect x="52" y="52" width="38" height="38" fill="var(--metro-pattern)" />
           </pattern>
         )}
         {patternId === 'synthgrid' && (
-          <pattern id="win8-synthgrid" width="64" height="64" patternUnits="userSpaceOnUse">
+          <pattern id="metro-synthgrid" width="64" height="64" patternUnits="userSpaceOnUse">
             <path d="M 64 0 L 0 0 0 64" fill="none" stroke="var(--metro-pattern)" strokeWidth="1.5" />
             <path d="M 0 32 H 64 M 32 0 V 64" fill="none" stroke="var(--metro-pattern)" strokeWidth="0.6" opacity="0.6" />
           </pattern>
         )}
         {patternId === 'hexagons' && (
-          <pattern id="win8-hexagons" width="84" height="72" patternUnits="userSpaceOnUse">
+          <pattern id="metro-hexagons" width="84" height="72" patternUnits="userSpaceOnUse">
             <polygon
               points="21,2 63,2 82,36 63,70 21,70 2,36"
               fill="none"
@@ -337,7 +337,7 @@ export const StartScreenPattern: React.FC<{
           </pattern>
         )}
         {patternId === 'stars' && (
-          <pattern id="win8-stars" width="160" height="160" patternUnits="userSpaceOnUse">
+          <pattern id="metro-stars" width="160" height="160" patternUnits="userSpaceOnUse">
             <circle cx="24" cy="30" r="2.2" fill="var(--metro-pattern)" />
             <circle cx="112" cy="20" r="1.5" fill="var(--metro-pattern)" />
             <circle cx="78" cy="84" r="2.8" fill="var(--metro-pattern)" />
@@ -347,19 +347,19 @@ export const StartScreenPattern: React.FC<{
           </pattern>
         )}
         {patternId === 'topography' && (
-          <pattern id="win8-topography" width="160" height="160" patternUnits="userSpaceOnUse">
+          <pattern id="metro-topography" width="160" height="160" patternUnits="userSpaceOnUse">
             <path d="M0 40 C40 10, 120 70, 160 40" fill="none" stroke="var(--metro-pattern)" strokeWidth="2.5" />
             <path d="M0 95 C50 65, 110 125, 160 95" fill="none" stroke="var(--metro-pattern)" strokeWidth="2" />
             <path d="M0 145 C45 120, 115 165, 160 145" fill="none" stroke="var(--metro-pattern)" strokeWidth="1.5" />
           </pattern>
         )}
         {patternId === 'scanlines' && (
-          <pattern id="win8-scanlines" width="8" height="6" patternUnits="userSpaceOnUse">
+          <pattern id="metro-scanlines" width="8" height="6" patternUnits="userSpaceOnUse">
             <line x1="0" y1="0" x2="8" y2="0" stroke="var(--metro-pattern)" strokeWidth="2" />
           </pattern>
         )}
       </defs>
-      <rect width="100%" height="100%" fill={`url(#win8-${patternId})`} />
+      <rect width="100%" height="100%" fill={`url(#metro-${patternId})`} />
     </svg>
   );
 };
