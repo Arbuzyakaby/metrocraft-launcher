@@ -1,0 +1,1792 @@
+/* =========================================================
+   MetroCraft Launcher — Authentic Windows 8 Modern UI CSS
+   ========================================================= */
+
+:root {
+  --metro-bg-start: #004b50;
+  --metro-bg-end: #002f35;
+  --metro-accent: #00aba9;
+  --metro-pattern: rgba(0, 210, 200, 0.11);
+  --metro-text: #ffffff;
+  --metro-text-muted: rgba(255, 255, 255, 0.74);
+  --metro-surface-dark: #111111;
+  --metro-surface-panel: #1a1a1a;
+  --metro-border: rgba(255, 255, 255, 0.22);
+  --tile-unit: 126px;
+  --tile-gap: 10px;
+  --font-metro: 'Segoe UI', 'Segoe UI Web (West European)', system-ui, -apple-system, sans-serif;
+  --scrollbar-thumb: rgba(255, 255, 255, 0.42);
+  --scrollbar-track: rgba(0, 0, 0, 0.24);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-metro);
+  color: var(--metro-text);
+  background: var(--metro-bg-end);
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+/* ---------- Shell & Start Screen Background ---------- */
+
+.metro-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(135deg, var(--metro-bg-start) 0%, var(--metro-bg-mid, var(--metro-bg-start)) 50%, var(--metro-bg-end) 100%);
+  color: var(--metro-text);
+  overflow: hidden;
+  transition: background 0.35s ease;
+}
+
+.metro-bg-pattern {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.9;
+}
+
+/* ---------- Window Drag Strip (Electron + Top Bar) ---------- */
+
+.metro-titlebar {
+  position: relative;
+  z-index: 20;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0 0 16px;
+  -webkit-app-region: drag;
+  background: rgba(0, 0, 0, 0.14);
+}
+
+.metro-titlebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.metro-alpha-badge {
+  background: var(--metro-accent);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.metro-window-controls {
+  display: flex;
+  height: 100%;
+  -webkit-app-region: no-drag;
+}
+
+.metro-win-btn {
+  width: 44px;
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.metro-win-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.metro-win-btn.close:hover {
+  background: #e81123;
+}
+
+/* ---------- Start Screen Header ---------- */
+
+.metro-header {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 56px 14px 56px;
+  gap: 24px;
+  flex-shrink: 0;
+}
+
+.metro-header-left {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+
+.metro-back-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  background: transparent;
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.12s ease, transform 0.12s ease;
+}
+
+.metro-back-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.metro-back-btn:active {
+  transform: scale(0.92);
+  background: #ffffff;
+  color: #000000;
+}
+
+.metro-page-title {
+  margin: 0;
+  font-size: 46px;
+  font-weight: 200;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.metro-header-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.metro-user-tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px 6px 14px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-align: right;
+  transition: background 0.14s ease;
+}
+
+.metro-user-tile:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.metro-user-name {
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 1.1;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.metro-user-sub {
+  font-size: 12px;
+  color: var(--metro-text-muted);
+  margin-top: 2px;
+}
+
+.metro-icon-action {
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.14s ease, transform 0.1s ease;
+}
+
+.metro-icon-action:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.metro-icon-action:active {
+  transform: scale(0.94);
+}
+
+/* ---------- Horizontal Start Screen Panorama ---------- */
+
+.metro-start-scroller {
+  position: relative;
+  z-index: 5;
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 36px;
+  padding: 12px 56px 24px 56px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+}
+
+@supports not (scrollbar-color: auto) {
+  .metro-start-scroller {
+    scrollbar-width: auto;
+  }
+  .metro-start-scroller::-webkit-scrollbar {
+    height: 10px;
+    width: 10px;
+  }
+  .metro-start-scroller::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+  }
+  .metro-start-scroller::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
+
+.metro-group {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  animation: metroEntrance 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.metro-group:nth-child(2) {
+  animation-delay: 0.06s;
+}
+
+.metro-group:nth-child(3) {
+  animation-delay: 0.12s;
+}
+
+@keyframes metroEntrance {
+  from {
+    opacity: 0;
+    transform: translateX(42px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.metro-group-title {
+  margin: 0 0 14px 0;
+  font-size: 20px;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.88);
+  letter-spacing: 0.01em;
+}
+
+.metro-grid {
+  display: grid;
+  grid-auto-flow: dense;
+  grid-template-rows: repeat(3, var(--tile-unit));
+  grid-auto-columns: var(--tile-unit);
+  gap: var(--tile-gap);
+}
+
+.metro-grid-play {
+  grid-template-columns: repeat(4, var(--tile-unit));
+}
+
+.metro-grid-world {
+  grid-template-columns: repeat(3, var(--tile-unit));
+}
+
+.metro-grid-tools {
+  grid-template-columns: repeat(4, var(--tile-unit));
+}
+
+/* ---------- Metro Tile Wrapper, 3D Tilt & 3D Flip ---------- */
+
+.metro-tile-wrap {
+  position: relative;
+  perspective: 1100px;
+}
+
+.metro-tile-wrap.size-medium {
+  grid-column: span 1;
+  grid-row: span 1;
+}
+
+.metro-tile-wrap.size-wide {
+  grid-column: span 2;
+  grid-row: span 1;
+}
+
+.metro-tile-wrap.size-tall {
+  grid-column: span 1;
+  grid-row: span 2;
+}
+
+.metro-tile-wrap.size-large {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.metro-tile {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: var(--tile-radius, 0px);
+  padding: 0;
+  margin: 0;
+  color: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  background-color: var(--tile-bg, #0078d7);
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  transform-style: preserve-3d;
+  transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1),
+    outline-color 0.12s ease,
+    box-shadow 0.16s ease,
+    border-radius 0.2s ease;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+.metro-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg, rgba(255, 255, 255, var(--tile-gloss, 0.14)) 0%, rgba(255, 255, 255, 0) 58%);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.metro-tile.style-gradient {
+  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.22) 0%, rgba(0, 0, 0, 0.28) 100%);
+}
+
+.metro-tile.style-glass {
+  background-color: color-mix(in srgb, var(--tile-bg, #0078d7) 58%, transparent);
+  backdrop-filter: blur(var(--glass-blur, 12px));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.34), 0 8px 24px rgba(0, 0, 0, 0.22);
+}
+
+.metro-tile.style-neon {
+  background-color: rgba(10, 10, 18, 0.78);
+  box-shadow: inset 0 0 0 2px var(--tile-bg, #00aba9), 0 0 18px color-mix(in srgb, var(--tile-bg, #00aba9) 55%, transparent);
+}
+
+.metro-tile.style-outline {
+  background-color: rgba(0, 0, 0, 0.22);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--tile-bg, #ffffff) 85%, #ffffff);
+}
+
+.metro-tile:hover {
+  outline-color: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+}
+
+.metro-tile:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+  z-index: 4;
+}
+
+.metro-tile-flip-btn {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 24px;
+  height: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: var(--tile-radius, 0px);
+  background: rgba(0, 0, 0, 0.45);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  z-index: 9;
+  transition: opacity 0.15s ease, background 0.15s ease, transform 0.2s ease;
+}
+
+.metro-tile-wrap:hover .metro-tile-flip-btn,
+.metro-tile-flip-btn:focus-visible {
+  opacity: 1;
+}
+
+.metro-tile-flip-btn:hover {
+  background: var(--metro-accent);
+  transform: rotate(90deg);
+}
+
+.metro-tile.is-selected {
+  outline: 3px solid #ffffff;
+  outline-offset: -3px;
+}
+
+/* Windows 8 top-right selection dog-ear triangle */
+.metro-tile-check {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(225deg, #ffffff 50%, transparent 50%);
+  z-index: 8;
+  pointer-events: none;
+}
+
+.metro-tile-check svg {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  color: #000000;
+}
+
+/* Live Tile Viewport & Faces */
+.live-tile-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  perspective: 900px;
+}
+
+.live-tile-track-slide {
+  width: 100%;
+  height: 100%;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.live-tile-face {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px 14px;
+}
+
+.live-tile-card3d {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.live-tile-card3d.axis-y.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.live-tile-card3d.axis-x.is-flipped {
+  transform: rotateX(180deg);
+}
+
+.live-tile-card3d-front,
+.live-tile-card3d-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.live-tile-card3d.axis-y .live-tile-card3d-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(160deg, rgba(0, 0, 0, 0.26) 0%, rgba(0, 0, 0, 0.45) 100%);
+}
+
+.live-tile-card3d.axis-x .live-tile-card3d-back {
+  transform: rotateX(180deg);
+  background: linear-gradient(160deg, rgba(0, 0, 0, 0.26) 0%, rgba(0, 0, 0, 0.45) 100%);
+}
+
+.live-tile-flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+}
+
+.live-tile-peek-overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--tile-bg, #0078d7);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 2;
+}
+
+.metro-tile-top-badge {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 2px 6px;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.metro-tile-footer {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 8px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.metro-tile-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.38);
+}
+
+.metro-tile-badge {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.92;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.live-log-clamp {
+  font-size: 11px;
+  font-family: Consolas, 'Cascadia Mono', monospace;
+  margin-top: 4px;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.metro-tile-center-icon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-bottom: 16px;
+}
+
+/* Active Instance Play Overlay */
+.hero-play-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.34);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  width: fit-content;
+}
+
+.hero-version-tag {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.86;
+}
+
+.hero-title {
+  font-size: 26px;
+  font-weight: 300;
+  line-height: 1.15;
+  margin: 4px 0 0 0;
+}
+
+/* Windows 8 Indeterminate Progress Dots */
+.win8-dots {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+}
+
+.win8-dot {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  background: #ffffff;
+  left: -10px;
+  animation: win8DotMove 2.2s cubic-bezier(0.25, 0.8, 0.75, 0.2) infinite;
+}
+
+.win8-dot:nth-child(2) { animation-delay: 0.16s; }
+.win8-dot:nth-child(3) { animation-delay: 0.32s; }
+.win8-dot:nth-child(4) { animation-delay: 0.48s; }
+.win8-dot:nth-child(5) { animation-delay: 0.64s; }
+
+@keyframes win8DotMove {
+  0% { left: -10%; opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { left: 110%; opacity: 0; }
+}
+
+.metro-progress-track {
+  width: 100%;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+}
+
+.metro-progress-fill {
+  height: 100%;
+  background: #ffffff;
+  transition: width 0.22s ease;
+}
+
+/* ---------- Bottom Status Strip & Semantic Zoom Trigger ---------- */
+
+.metro-bottom-hint {
+  position: relative;
+  z-index: 10;
+  height: 36px;
+  padding: 0 104px 0 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.72);
+  flex-shrink: 0;
+}
+
+.metro-zoom-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.24);
+  color: #ffffff;
+  padding: 4px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.metro-zoom-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* ---------- Windows 8 App Bar (Bottom Slide-Up) ---------- */
+
+.metro-appbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 88px;
+  background: #141414;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 42px;
+  transform: translateY(100%);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.metro-appbar.is-open {
+  transform: translateY(0);
+}
+
+.metro-appbar-group {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.metro-appbar-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  cursor: pointer;
+  min-width: 68px;
+  padding: 4px;
+}
+
+.metro-appbar-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  display: grid;
+  place-items: center;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.metro-appbar-btn:hover .metro-appbar-circle {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.metro-appbar-btn:active .metro-appbar-circle {
+  background: #ffffff;
+  color: #000000;
+}
+
+.metro-appbar-label {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* ---------- Windows 8 Charms Bar (Right Edge) ---------- */
+
+.charms-hotspot {
+  position: fixed;
+  top: 30px;
+  right: 0;
+  width: 14px;
+  bottom: 0;
+  z-index: 45;
+}
+
+.charms-backdrop {
+  position: fixed;
+  inset: 0;
+  background: transparent;
+  z-index: 48;
+}
+
+.charms-bar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 92px;
+  background: rgba(12, 12, 12, 0.94);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.2s;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.charms-bar.is-open {
+  transform: translateX(0);
+  visibility: visible;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s;
+}
+
+.charm-btn {
+  width: 100%;
+  padding: 14px 6px;
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.charm-btn:hover {
+  background: var(--metro-accent);
+}
+
+.charm-btn span {
+  font-size: 11px;
+  font-weight: 400;
+}
+
+/* Windows 8 Charms Clock Overlay (Bottom-Left) */
+.charms-clock {
+  position: fixed;
+  left: 44px;
+  bottom: 52px;
+  background: rgba(12, 12, 12, 0.92);
+  padding: 20px 30px;
+  z-index: 49;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  animation: fadeSlideIn 0.18s ease;
+}
+
+.charms-clock-time {
+  font-size: 56px;
+  font-weight: 200;
+  line-height: 1;
+}
+
+.charms-clock-date {
+  font-size: 18px;
+  font-weight: 300;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Windows 8 Right-Side Flyout ---------- */
+
+.metro-flyout-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.38);
+  z-index: 55;
+}
+
+.metro-flyout {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(410px, 92vw);
+  background: #141414;
+  border-left: 2px solid var(--metro-accent);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  animation: flyoutSlide 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes flyoutSlide {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+.metro-flyout-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 26px 26px 18px 26px;
+  background: var(--metro-accent);
+}
+
+.metro-flyout-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 300;
+}
+
+.metro-flyout-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 22px 26px 30px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+}
+
+/* ---------- Full-Screen Subviews (All Versions, Servers, Mods, Console) ---------- */
+
+.metro-subview {
+  position: relative;
+  z-index: 6;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 56px 28px 56px;
+  overflow: hidden;
+  animation: subviewEnter 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes subviewEnter {
+  from { opacity: 0; transform: scale(0.975); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.metro-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.metro-scroll-area {
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 8px;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+}
+
+/* ---------- Metro Form Controls & Buttons ---------- */
+
+.metro-input,
+.metro-select {
+  width: 100%;
+  min-width: 0;
+  background: rgba(255, 255, 255, 0.94);
+  color: #111111;
+  border: 2px solid transparent;
+  padding: 8px 12px;
+  font-size: 14px;
+  outline: none;
+}
+
+.metro-input:focus,
+.metro-select:focus {
+  border-color: var(--metro-accent);
+}
+
+.metro-btn {
+  border: 2px solid #ffffff;
+  background: transparent;
+  color: #ffffff;
+  padding: 8px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.metro-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.metro-btn.primary {
+  background: var(--metro-accent);
+  border-color: var(--metro-accent);
+}
+
+.metro-btn.primary:hover {
+  filter: brightness(1.12);
+}
+
+.metro-btn.danger {
+  border-color: #e51400;
+  color: #ff8a80;
+}
+
+.metro-btn.danger:hover {
+  background: #e51400;
+  color: #ffffff;
+}
+
+.metro-pill-tab {
+  border: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  padding: 8px 16px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.metro-pill-tab.active {
+  background: var(--metro-accent);
+  font-weight: 600;
+}
+
+.metro-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.metro-btn:focus-visible,
+.metro-pill-tab:focus-visible,
+.metro-switch:focus-visible,
+.metro-icon-action:focus-visible,
+.metro-back-btn:focus-visible,
+.metro-user-tile:focus-visible,
+.metro-zoom-btn:focus-visible,
+.charm-btn:focus-visible,
+.metro-appbar-btn:focus-visible,
+.swatch-btn:focus-visible,
+.metro-win-btn:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.metro-field label {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Metro Toggle Switch */
+.metro-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.metro-switch {
+  position: relative;
+  width: 50px;
+  height: 22px;
+  border: 2px solid #ffffff;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.metro-switch-fill {
+  position: absolute;
+  inset: 2px;
+  background: var(--metro-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.16s ease;
+}
+
+.metro-switch[aria-checked='true'] .metro-switch-fill {
+  transform: scaleX(1);
+}
+
+.metro-switch-thumb {
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  width: 14px;
+  height: 22px;
+  background: #ffffff;
+  transition: transform 0.16s ease;
+}
+
+.metro-switch[aria-checked='true'] .metro-switch-thumb {
+  transform: translateX(36px);
+}
+
+/* ---------- Native <dialog> Modals (Modern Web Guidance) ---------- */
+
+dialog.metro-dialog {
+  padding: 0;
+  border: 2px solid var(--metro-accent);
+  background: #161616;
+  color: #ffffff;
+  width: min(520px, 92vw);
+  max-height: 88vh;
+  overflow: auto;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+dialog.metro-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.metro-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.66);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.metro-dialog-header {
+  background: var(--metro-accent);
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.metro-dialog-header h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 300;
+}
+
+.metro-dialog-body {
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.metro-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 0 24px 22px 24px;
+}
+
+/* ---------- Windows 8 Toast Notifications ---------- */
+
+.metro-toast-stack {
+  position: fixed;
+  top: 118px;
+  right: 24px;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.metro-toast {
+  width: 320px;
+  background: #141414;
+  border-left: 5px solid var(--metro-accent);
+  padding: 12px 16px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+  cursor: pointer;
+  text-align: left;
+  border-top: none;
+  border-right: none;
+  border-bottom: none;
+  animation: toastIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(48px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.metro-toast-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+
+.metro-toast-body {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.35;
+}
+
+/* ---------- Color Swatches ---------- */
+
+.swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.swatch-btn {
+  height: 36px;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+
+.swatch-btn.active {
+  border-color: #ffffff;
+  box-shadow: inset 0 0 0 2px #000000;
+}
+
+/* ---------- Beautiful Windows 8 Version Tiles ---------- */
+
+.version-tiles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(238px, 1fr));
+  gap: 12px;
+  padding-bottom: 12px;
+}
+
+.version-metro-tile {
+  position: relative;
+  min-height: 152px;
+  background: var(--ver-bg, #0078d7);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.16s ease,
+    outline-color 0.12s ease;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+}
+
+.version-metro-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(0, 0, 0, 0.22) 100%);
+  pointer-events: none;
+}
+
+.version-metro-tile:hover {
+  outline-color: rgba(255, 255, 255, 0.82);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34);
+}
+
+.version-tile-watermark {
+  position: absolute;
+  right: -6px;
+  top: 10px;
+  opacity: 0.24;
+  pointer-events: none;
+  transform: rotate(6deg);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.version-metro-tile:hover .version-tile-watermark {
+  opacity: 0.36;
+  transform: rotate(0deg) scale(1.06);
+}
+
+.version-tile-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.version-type-pill {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  background: rgba(0, 0, 0, 0.32);
+}
+
+.version-fabric-pill {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  background: #dbd0b4;
+  color: #1f1b13;
+}
+
+.version-tile-id {
+  position: relative;
+  z-index: 2;
+  font-size: 28px;
+  font-weight: 200;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  margin-top: 4px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.version-tile-date {
+  position: relative;
+  z-index: 2;
+  font-size: 12px;
+  opacity: 0.84;
+  margin-top: 2px;
+}
+
+.version-tile-actions {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.version-tile-btn {
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: rgba(0, 0, 0, 0.28);
+  color: #ffffff;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.version-tile-btn:hover {
+  background: #ffffff;
+  color: #111111;
+}
+
+.version-tile-btn.fabric {
+  border-color: #dbd0b4;
+  background: rgba(219, 208, 180, 0.2);
+}
+
+.version-tile-btn.fabric:hover {
+  background: #dbd0b4;
+  color: #1f1b13;
+}
+
+.version-tile-btn:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* ---------- Modrinth Cards & Wiki News Cards ---------- */
+
+.modrinth-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 12px;
+  padding-bottom: 12px;
+}
+
+.modrinth-card {
+  background: rgba(0, 0, 0, 0.36);
+  border-left: 5px solid #1bd96a;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  transition: background 0.14s ease;
+}
+
+.modrinth-card:hover {
+  background: rgba(0, 0, 0, 0.48);
+}
+
+.modrinth-icon {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+.wiki-news-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 14px;
+  padding-bottom: 12px;
+}
+
+.wiki-news-card {
+  background: rgba(0, 0, 0, 0.36);
+  border-top: 4px solid var(--news-accent, #0078d7);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* ---------- Reduced Motion Support ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .metro-group,
+  .metro-subview,
+  .metro-flyout,
+  .metro-toast,
+  .win8-dot,
+  .metro-tile,
+  .metro-appbar,
+  .charms-bar,
+  .charms-clock,
+  .metro-switch-fill,
+  .metro-switch-thumb,
+  .live-tile-track-slide,
+  .live-tile-flip-face,
+  .live-tile-peek-overlay {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* =========================================================
+   Global Update 1.0 — Non-Standard Themes & Settings Hub
+   ========================================================= */
+
+/* Font Presets */
+.metro-shell.font-mono {
+  font-family: 'Cascadia Mono', Consolas, 'Courier New', monospace;
+}
+
+.metro-shell.font-geometric {
+  font-family: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+  letter-spacing: 0.015em;
+}
+
+.metro-shell.font-pixel {
+  font-family: 'Consolas', 'Lucida Console', monospace;
+  letter-spacing: 0.03em;
+}
+
+/* High Contrast */
+.metro-shell.high-contrast .metro-tile {
+  box-shadow: inset 0 0 0 2px #ffffff;
+}
+
+.metro-shell.reduced-motion *,
+.metro-shell.reduced-motion *::before,
+.metro-shell.reduced-motion *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Non-standard Theme: Cyberpunk Neon */
+.metro-shell.theme-cyberpunk .metro-tile {
+  box-shadow: inset 0 0 0 1px rgba(252, 238, 9, 0.45), 0 4px 18px rgba(255, 0, 127, 0.22);
+}
+.metro-shell.theme-cyberpunk .metro-tile:hover {
+  outline-color: #fcee09;
+  box-shadow: 0 0 22px rgba(252, 238, 9, 0.45), 0 0 10px rgba(255, 0, 127, 0.4);
+}
+.metro-shell.theme-cyberpunk .metro-page-title {
+  text-shadow: 2px 0 #ff007f, -2px 0 #00f0ff;
+}
+
+/* Non-standard Theme: Frutiger Aero */
+.metro-shell.theme-aero .metro-tile {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.08) 48%, rgba(0, 0, 0, 0.14) 52%, rgba(255, 255, 255, 0.08) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 8px 24px rgba(0, 40, 90, 0.35);
+}
+
+/* Non-standard Theme: Engineering Blueprint */
+.metro-shell.theme-blueprint .metro-tile {
+  background-color: rgba(11, 53, 112, 0.62) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(102, 217, 255, 0.72);
+}
+.metro-shell.theme-blueprint .metro-tile:hover {
+  background-color: rgba(18, 76, 155, 0.82) !important;
+  outline-color: #ffffff;
+}
+
+/* Non-standard Theme: Hologram Prism */
+.metro-shell.theme-hologram .metro-tile {
+  background-image: linear-gradient(135deg, rgba(34, 211, 238, 0.25) 0%, rgba(168, 85, 247, 0.18) 50%, rgba(244, 114, 182, 0.25) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32), 0 8px 24px rgba(168, 85, 247, 0.24);
+}
+
+/* Non-standard Theme: Art Deco Gold */
+.metro-shell.theme-artdeco .metro-tile {
+  box-shadow: inset 0 0 0 1.5px rgba(212, 175, 55, 0.68), inset 0 0 0 4px rgba(0, 0, 0, 0.24);
+}
+.metro-shell.theme-artdeco .metro-page-title {
+  color: #f7e08b;
+  letter-spacing: 0.04em;
+}
+
+/* Retro Theme: CRT Terminal 1984 */
+.metro-shell.theme-crt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.18) 3px,
+    rgba(0, 0, 0, 0.18) 4px
+  );
+}
+.metro-shell.theme-crt .metro-tile {
+  box-shadow: inset 0 0 0 1.5px rgba(255, 176, 0, 0.55);
+  text-shadow: 0 0 8px rgba(255, 176, 0, 0.45);
+}
+
+/* Retro Theme: Matrix Phosphor */
+.metro-shell.theme-matrix .metro-tile {
+  background-color: rgba(4, 26, 12, 0.84) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(0, 255, 102, 0.58), 0 0 14px rgba(0, 255, 102, 0.16);
+  color: #d8ffe6;
+}
+.metro-shell.theme-matrix .metro-tile:hover {
+  outline-color: #00ff66;
+  box-shadow: 0 0 22px rgba(0, 255, 102, 0.45);
+}
+
+/* Retro Theme: Sunset Synthwave */
+.metro-shell.theme-synthwave .metro-tile {
+  box-shadow: inset 0 0 0 1px rgba(247, 37, 133, 0.52), 0 6px 20px rgba(76, 201, 240, 0.18);
+}
+
+/* Atmospheric: Obsidian Magma */
+.metro-shell.theme-magma .metro-tile {
+  box-shadow: inset 0 0 0 1px rgba(255, 77, 0, 0.45), 0 6px 20px rgba(255, 77, 0, 0.18);
+}
+
+/* Atmospheric: Arctic Frost */
+.metro-shell.theme-arctic .metro-tile {
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 0 0 1px rgba(165, 243, 252, 0.42);
+}
+
+/* Atmospheric: Sakura Vapor */
+.metro-shell.theme-sakura .metro-tile {
+  box-shadow: inset 0 0 0 1px rgba(255, 214, 224, 0.35), 0 6px 20px rgba(255, 112, 166, 0.2);
+}
+
+/* Atmospheric: Deep Void */
+.metro-shell.theme-void .metro-tile {
+  box-shadow: inset 0 0 0 1px rgba(139, 92, 246, 0.42), 0 6px 22px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- Flyout Theme Grid ---------- */
+
+.flyout-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.flyout-theme-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 6px;
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  cursor: pointer;
+  font-size: 11px;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.flyout-theme-btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.72);
+}
+
+.flyout-theme-btn.active {
+  border-color: var(--metro-accent);
+  box-shadow: 0 0 0 1px #ffffff;
+}
+
+.flyout-theme-btn span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Full-Screen 7-Category Settings Hub ---------- */
+
+.settings-hub-subview {
+  padding-bottom: 18px;
+}
+
+.settings-hub-layout {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 22px;
+  flex: 1;
+  min-height: 0;
+}
+
+.settings-hub-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: rgba(0, 0, 0, 0.28);
+  padding: 12px;
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  overflow-y: auto;
+}
+
+.settings-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: none;
+  border-left: 3px solid transparent;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.settings-nav-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.settings-nav-btn.active {
+  background: rgba(255, 255, 255, 0.16);
+  border-left-color: var(--metro-accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.settings-hub-content {
+  padding-bottom: 16px;
+}
+
+.settings-section-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.settings-card {
+  background: rgba(0, 0, 0, 0.34);
+  border-top: 3px solid var(--metro-accent);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.settings-card h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 400;
+}
+
+.settings-card p {
+  margin: 4px 0 0 0;
+  font-size: 12.5px;
+  opacity: 0.75;
+}
+
+.settings-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.settings-row {
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.settings-row:last-child {
+  border-bottom: none;
+}
+
+.settings-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.settings-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+/* Theme Gallery Cards */
+.theme-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+
+.theme-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
+}
+
+.theme-card.is-active {
+  box-shadow: 0 0 0 2px #ffffff, 0 10px 24px rgba(0, 0, 0, 0.42);
+}
+
+.theme-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.theme-card-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.theme-card-badge {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 2px 6px;
+}
+
+.theme-card-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.theme-card-sub {
+  font-size: 11px;
+  opacity: 0.78;
+  margin-top: 2px;
+  line-height: 1.25;
+}
+
+.theme-card-bar {
+  display: flex;
+  height: 4px;
+  width: 100%;
+  overflow: hidden;
+}
