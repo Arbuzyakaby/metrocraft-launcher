@@ -4,16 +4,22 @@ import {
   Archive,
   ArrowLeft,
   Blocks,
+  ChevronLeft,
+  ChevronRight,
   Copy,
   Cpu,
   FlaskConical,
   FolderOpen,
   FolderSearch,
+  Home,
   Layers,
   Menu,
   Minus,
+  Newspaper,
+  Palette,
   Play,
   Plus,
+  RotateCw,
   Search,
   Server,
   SlidersHorizontal,
@@ -23,6 +29,7 @@ import {
   Terminal,
   Trash2,
   X,
+  Zap,
 } from 'lucide-react';
 import {
   createInitialLogs,
@@ -42,6 +49,7 @@ import {
   fetchFabricData,
   fetchMojangManifest,
   fetchWikiNews,
+  getLiveTelemetry,
   getSystemInfo,
   installFabricProfile,
   isElectronEnv,
@@ -51,14 +59,17 @@ import {
   pingServer,
   savePersistedState,
   scanRealInstances,
+  subscribeDownloadProgress,
   subscribeNativeLogs,
   windowControls,
 } from './services/launcherBridge';
 import type {
+  DownloadProgress,
   FabricGameVersion,
   FabricLoaderVersion,
   LauncherSettings,
   LiveAnimation,
+  LiveTelemetry,
   LoaderType,
   LogEntry,
   MinecraftIconType,
@@ -76,6 +87,7 @@ import type {
 } from './types/launcher';
 import { AppBar, type SelectedTileTarget } from './components/AppBar';
 import { CharmsBar, type CharmAction } from './components/CharmsBar';
+import { CommandPalette } from './components/CommandPalette';
 import { Flyouts, type ActiveFlyout } from './components/Flyouts';
 import { MetroDialog } from './components/MetroDialog';
 import { MetroTile } from './components/MetroTile';
@@ -174,6 +186,100 @@ export const App: React.FC = () => {
     progress: 0,
     stage: '',
   });
+
+  // v2.0 Rust Edition states: Command Palette, Quick Theme Popover, Telemetry, Download Progress, 2K Viewport
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [quickThemeOpen, setQuickThemeOpen] = useState(false);
+  const [liveTelemetry, setLiveTelemetry] = useState<LiveTelemetry>({
+    cpuUsagePercent: 12,
+    usedRamMb: 6144,
+    totalRamMb: 16384,
+    freeRamMb: 10240,
+    processCount: 120,
+  });
+  const [downloadProgress, setDownloadProgress] = useState<DownloadProgress | null>(null);
+  const [viewportInfo, setViewportInfo] = useState(() => {
+    const w = typeof window !== 'undefined' ? window.innerWidth : 1380;
+    const h = typeof window !== 'undefined' ? window.innerHeight : 820;
+    const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+    const detectedTier =
+      w >= 3200 || h >= 1800
+        ? '4K UHD'
+        : w >= 2300 || h >= 1200
+          ? '2K QHD (1440p)'
+          : w >= 1800
+            ? 'Full HD (1080p)'
+            : 'Стандарт';
+    return { width: w, height: h, dpr, detectedTier };
+  });
+
+  useEffect(() => {
+    const onResize = () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const dpr = window.devicePixelRatio || 1;
+      const detectedTier =
+        w >= 3200 || h >= 1800
+          ? '4K UHD'
+          : w >= 2300 || h >= 1200
+            ? '2K QHD (1440p)'
+            : w >= 1800
+              ? 'Full HD (1080p)'
+              : 'Стандарт';
+      setViewportInfo({ width: w, height: h, dpr, detectedTier });
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const poll = () => {
+      getLiveTelemetry()
+        .then((t) => {
+          if (active) setLiveTelemetry(t);
+        })
+        .catch(() => {});
+    };
+    poll();
+    const intervalMs = Math.max(2000, (settings.telemetryIntervalSec || 4) * 1000);
+    const id = window.setInterval(poll, intervalMs);
+    return () => {
+      active = false;
+      window.clearInterval(id);
+    };
+  }, [settings.telemetryIntervalSec]);
+
+  useEffect(() => {
+    return subscribeDownloadProgress((prog) => {
+      setDownloadProgress(prog);
+      if (prog.percent >= 100) {
+        window.setTimeout(() => {
+          setDownloadProgress((cur) => (cur?.projectId === prog.projectId ? null : cur));
+        }, 1600);
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCmdOpen((v) => !v);
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        setSettings((prev) => ({ ...prev, sidebarCollapsed: !prev.sidebarCollapsed }));
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        setGlobalFlipTick((n) => n + 1);
+      } else if ((e.ctrlKey || e.metaKey) && e.key === '`') {
+        e.preventDefault();
+        setView((v) => (v === 'console' ? 'start' : 'console'));
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   // Instance Modal State
   const [instanceModalOpen, setInstanceModalOpen] = useState(false);
@@ -401,12 +507,12 @@ export const App: React.FC = () => {
     const onWheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
         e.preventDefault();
-        el.scrollLeft += e.deltaY * 1.15;
+        el.scrollLeft += e.deltaY * (settings.wheelScrollSpeed || 1.15);
       }
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
-  }, [view]);
+  }, [view, settings.wheelScrollSpeed]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -976,9 +1082,47 @@ export const App: React.FC = () => {
         ? 6
         : currentTheme.tileRadius ?? 0;
 
+  const resolvedDensity = useMemo(() => {
+    if (settings.displayDensity !== 'auto') return settings.displayDensity;
+    if (!settings.autoScale2k) return 'standard';
+    if (viewportInfo.width >= 3200 || viewportInfo.height >= 1800) return 'uhd-4k';
+    if (viewportInfo.width >= 2300 || viewportInfo.height >= 1200) return 'qhd-2k';
+    if (viewportInfo.width <= 1200) return 'compact';
+    return 'standard';
+  }, [settings.displayDensity, settings.autoScale2k, viewportInfo.width, viewportInfo.height]);
+
+  const effectivePanoramaRows = useMemo(() => {
+    if (settings.panoramaRows !== 'auto') return settings.panoramaRows;
+    if (resolvedDensity === 'uhd-4k') return 5;
+    if (resolvedDensity === 'qhd-2k') return 4;
+    return 3;
+  }, [settings.panoramaRows, resolvedDensity]);
+
+  const effectiveTileUnitPx = useMemo(() => {
+    const base = settings.tileUnitPx || 128;
+    if (resolvedDensity === 'uhd-4k') return Math.round(base * 1.32);
+    if (resolvedDensity === 'qhd-2k') return Math.round(base * 1.18);
+    if (resolvedDensity === 'compact') return Math.round(base * 0.92);
+    return base;
+  }, [settings.tileUnitPx, resolvedDensity]);
+
+  const activeInstance = useMemo(
+    () => instances.find((i) => i.id === activeInstanceId) || instances[0] || null,
+    [instances, activeInstanceId]
+  );
+
+  const ramPercent = liveTelemetry.totalRamMb
+    ? Math.min(100, Math.round((liveTelemetry.usedRamMb / liveTelemetry.totalRamMb) * 100))
+    : 0;
+
   const shellClasses = [
     'metro-shell',
     currentTheme.specialClass || '',
+    `density-${resolvedDensity}`,
+    `corners-${settings.cornerStyle}`,
+    settings.autoScale2k ? 'auto-2k-enabled' : '',
+    settings.revealSpotlight ? 'reveal-enabled' : '',
+    settings.ambientMeshMotion && !settings.reducedMotion ? 'ambient-motion' : '',
     settings.fontPreset !== 'segoe' ? `font-${settings.fontPreset}` : '',
     settings.highContrast ? 'high-contrast' : '',
     settings.reducedMotion ? 'reduced-motion' : '',
@@ -1068,34 +1212,66 @@ export const App: React.FC = () => {
           '--metro-bg-start': currentTheme.bgStart,
           '--metro-bg-mid': currentTheme.bgMid || currentTheme.bgStart,
           '--metro-bg-end': currentTheme.bgEnd,
+          '--metro-bg-mesh': currentTheme.bgMesh,
           '--metro-accent': effectiveAccent,
           '--metro-accent-fg': effectiveAccentFg,
           '--metro-accent-2': currentTheme.accentSecondary,
           '--metro-pattern': currentTheme.patternColor,
+          '--metro-card-bg': currentTheme.cardBg,
+          '--metro-card-border': currentTheme.cardBorder,
+          '--metro-glow': currentTheme.glowColor,
+          '--metro-rail-bg': currentTheme.railBg,
+          '--metro-titlebar-bg': currentTheme.titlebarBg,
           '--metro-text': currentTheme.textColor,
-          '--tile-unit': `${settings.tileUnitPx}px`,
+          '--tile-unit': `${effectiveTileUnitPx}px`,
           '--tile-gap': `${settings.tileGapPx}px`,
           '--tile-radius': `${cornerRadiusPx}px`,
           '--tile-gloss': (settings.tileGloss / 100).toFixed(2),
-          '--glass-blur': settings.glassBlur ? '12px' : '0px',
-          fontSize: `${settings.uiScale}%`,
+          '--glass-blur': settings.glassBlur ? '14px' : '0px',
+          '--ui-scale-factor': (settings.uiScale / 100).toFixed(2),
+          '--panorama-rows': String(effectivePanoramaRows),
         } as React.CSSProperties
       }
       onClick={(e) => {
         if (selectedTileId && !(e.target as HTMLElement).closest('.metro-tile-wrap, .metro-appbar')) {
           setSelectedTileId(null);
         }
+        if (quickThemeOpen && !(e.target as HTMLElement).closest('.theme-quick-popover, .theme-quick-trigger')) {
+          setQuickThemeOpen(false);
+        }
       }}
     >
+      <div className="metro-bg-mesh" aria-hidden="true" />
       <StartScreenPattern patternId={settings.patternId} opacity={settings.patternOpacity} />
 
-      {/* Top Window Chrome */}
-      <div className="metro-titlebar">
+      {/* Top Window Chrome (Tauri v2 Native Drag) */}
+      <div
+        className="metro-titlebar"
+        onMouseDown={(e) => {
+          if (e.button === 0 && !(e.target as HTMLElement).closest('button')) {
+            windowControls.startDragging();
+          }
+        }}
+      >
         <div className="metro-titlebar-brand">
-          <span style={{ fontWeight: 600, color: '#fff' }}>MetroCraft</span>
-          <span>Launcher</span>
-          <span className="metro-alpha-badge">1.1</span>
+          <span style={{ fontWeight: 700, color: '#fff' }}>MetroCraft</span>
+          <span className="metro-alpha-badge">2.0</span>
+          <span className="metro-rust-pill">Rust Engine</span>
         </div>
+
+        <div className="metro-titlebar-center">
+          <button
+            type="button"
+            className="metro-cmd-trigger"
+            onClick={() => setCmdOpen(true)}
+            title="Открыть палитру команд (Ctrl+K)"
+          >
+            <Search size={12} />
+            <span>Поиск сборок, тем и команд...</span>
+            <span className="metro-kbd">Ctrl+K</span>
+          </button>
+        </div>
+
         <div className="metro-window-controls">
           {isElectronEnv() && (
             <>
@@ -1128,77 +1304,280 @@ export const App: React.FC = () => {
         </div>
       </div>
 
-      {/* Metro Header */}
-      <header className="metro-header">
-        <div className="metro-header-left">
-          {view !== 'start' && (
+      {/* Metro 2.0 Workspace: Left Navigation Rail + Stage */}
+      <div className="metro-workspace">
+        <aside
+          className={`metro-rail ${settings.sidebarCollapsed ? 'is-collapsed' : ''}`}
+          aria-label="Боковая навигация"
+        >
+          <div className="metro-rail-group">
+            {!settings.sidebarCollapsed && <div className="metro-rail-section-label">Навигация</div>}
+            {(
+              [
+                ['start', 'Пуск', <Home size={18} key="i" />, instances.length || undefined],
+                ['versions', 'Версии', <Layers size={18} key="i" />, versions.length || undefined],
+                ['mods', 'Modrinth', <Blocks size={18} key="i" />, enabledModsCount || undefined],
+                ['servers', 'Серверы', <Server size={18} key="i" />, onlineServersCount || undefined],
+                ['news', 'Новости', <Newspaper size={18} key="i" />, undefined],
+                ['console', 'Консоль', <Terminal size={18} key="i" />, logs.length || undefined],
+              ] as Array<[ActiveView, string, React.ReactNode, number | undefined]>
+            ).map(([vId, label, icon, count]) => (
+              <button
+                key={vId}
+                type="button"
+                className={`metro-rail-btn ${view === vId ? 'is-active' : ''}`}
+                title={label}
+                onClick={() => {
+                  sfx('click');
+                  setView(vId);
+                }}
+              >
+                {icon}
+                {!settings.sidebarCollapsed && <span>{label}</span>}
+                {!settings.sidebarCollapsed && count !== undefined && (
+                  <span className="metro-rail-badge">{count}</span>
+                )}
+              </button>
+            ))}
+
+            {!settings.sidebarCollapsed && <div className="metro-rail-section-label">Быстро</div>}
             <button
               type="button"
-              className="metro-back-btn"
-              aria-label="Назад на экран Пуск"
-              onClick={() => {
-                sfx('click');
-                setView('start');
-              }}
+              className="metro-rail-btn"
+              title="Создать сборку"
+              onClick={() => openCreateInstance()}
             >
-              <ArrowLeft size={22} />
+              <Plus size={18} />
+              {!settings.sidebarCollapsed && <span>Новая сборка</span>}
             </button>
-          )}
-          <h1 className="metro-page-title">{pageTitleMap[view]}</h1>
-        </div>
+            <button
+              type="button"
+              className="metro-rail-btn"
+              title="Сканировать .minecraft"
+              onClick={() => handleScanRealInstances()}
+            >
+              <FolderSearch size={18} />
+              {!settings.sidebarCollapsed && <span>Сканировать ПК</span>}
+            </button>
+          </div>
 
-        <div className="metro-header-right">
-          <button
-            type="button"
-            className="metro-user-tile"
-            aria-label="Открыть профиль игрока"
-            onClick={() => setAccountModalOpen(true)}
-          >
-            <div>
-              <div className="metro-user-name">{activeAccount.username}</div>
-              <div className="metro-user-sub">
-                {activeAccount.type === 'microsoft' ? 'Microsoft аккаунт' : 'Оффлайн профиль'}
-              </div>
+          <div className="metro-rail-footer">
+            <button
+              type="button"
+              className={`metro-rail-btn ${view === 'settings' ? 'is-active' : ''}`}
+              title="Центр настроек (9 разделов)"
+              onClick={() => openSettingsAt('themes')}
+            >
+              <SlidersHorizontal size={18} />
+              {!settings.sidebarCollapsed && <span>Настройки</span>}
+            </button>
+            <button
+              type="button"
+              className="metro-rail-btn"
+              title={settings.sidebarCollapsed ? 'Развернуть панель (Ctrl+B)' : 'Свернуть панель (Ctrl+B)'}
+              onClick={() => updateSettings({ sidebarCollapsed: !settings.sidebarCollapsed })}
+            >
+              {settings.sidebarCollapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
+              {!settings.sidebarCollapsed && <span>Свернуть</span>}
+            </button>
+          </div>
+        </aside>
+
+        <div className="metro-stage">
+          {/* Metro Header */}
+          <header className="metro-header">
+            <div className="metro-header-left">
+              {view !== 'start' && (
+                <button
+                  type="button"
+                  className="metro-back-btn"
+                  aria-label="Назад на экран Пуск"
+                  onClick={() => {
+                    sfx('click');
+                    setView('start');
+                  }}
+                >
+                  <ArrowLeft size={22} />
+                </button>
+              )}
+              <h1 className="metro-page-title">{pageTitleMap[view]}</h1>
             </div>
-            <PlayerHeadAvatar account={activeAccount} size={42} />
-          </button>
 
-          <button
-            type="button"
-            className="metro-icon-action"
-            title="Центр настроек (45+ опций)"
-            aria-label="Центр настроек"
-            onClick={() => openSettingsAt('themes')}
-          >
-            <SlidersHorizontal size={19} />
-          </button>
+            <div className="metro-header-right" style={{ position: 'relative' }}>
+              {settings.showTelemetryStrip && (
+                <div className="metro-telemetry-strip" title="Живая телеметрия системы через Rust sysinfo">
+                  <div className="metro-telemetry-metric">
+                    <Cpu size={13} style={{ color: 'var(--metro-accent)' }} />
+                    <span>CPU {Math.round(liveTelemetry.cpuUsagePercent)}%</span>
+                    <div className="metro-telemetry-bar">
+                      <div
+                        className="metro-telemetry-fill"
+                        style={{ width: `${Math.min(100, Math.round(liveTelemetry.cpuUsagePercent))}%` }}
+                      />
+                    </div>
+                  </div>
+                  <div className="metro-telemetry-metric">
+                    <span>RAM {ramPercent}%</span>
+                    <div className="metro-telemetry-bar">
+                      <div className="metro-telemetry-fill" style={{ width: `${ramPercent}%` }} />
+                    </div>
+                  </div>
+                </div>
+              )}
 
-          <button
-            type="button"
-            className="metro-icon-action"
-            title="Поиск (Charms)"
-            aria-label="Поиск"
-            onClick={() => setActiveFlyout('search')}
-          >
-            <Search size={19} />
-          </button>
+              <button
+                type="button"
+                className="metro-header-pill theme-quick-trigger"
+                title="Быстрое переключение из 16 тем"
+                onClick={() => setQuickThemeOpen((v) => !v)}
+              >
+                <Palette size={15} style={{ color: 'var(--metro-accent)' }} />
+                <span>{currentTheme.name}</span>
+              </button>
 
-          <button
-            type="button"
-            className="metro-icon-action"
-            title="Панель Charms Bar"
-            aria-label="Открыть панель Charms Bar"
-            onClick={() => setCharmsOpen((v) => !v)}
-          >
-            <Menu size={19} />
-          </button>
-        </div>
-      </header>
+              {quickThemeOpen && (
+                <div className="theme-quick-popover metro-scroll-area" role="menu">
+                  {METRO_THEMES.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      className={`theme-quick-item ${t.id === settings.themeId ? 'is-active' : ''}`}
+                      onClick={() => {
+                        updateSettings({ themeId: t.id, patternId: t.defaultPattern, customAccent: '' });
+                        sfx('select');
+                        setQuickThemeOpen(false);
+                      }}
+                    >
+                      <ThemeIcon iconId={t.iconId} size={26} />
+                      <div style={{ minWidth: 0 }}>
+                        <div
+                          style={{
+                            fontSize: 12,
+                            fontWeight: 600,
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                          }}
+                        >
+                          {t.name}
+                        </div>
+                        <div style={{ fontSize: 10, opacity: 0.65 }}>{t.badge || t.category}</div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
 
-      {/* Main Content */}
-      {view === 'start' && (
-        <>
-          <main ref={scrollerRef} className="metro-start-scroller" aria-label="Экран Пуск с живыми плитками">
+              <button
+                type="button"
+                className="metro-user-tile"
+                aria-label="Открыть профиль игрока"
+                onClick={() => setAccountModalOpen(true)}
+              >
+                <div>
+                  <div className="metro-user-name">{activeAccount.username}</div>
+                  <div className="metro-user-sub">
+                    {activeAccount.type === 'microsoft' ? 'Microsoft аккаунт' : 'Оффлайн профиль'}
+                  </div>
+                </div>
+                <PlayerHeadAvatar account={activeAccount} size={40} />
+              </button>
+
+              <button
+                type="button"
+                className="metro-icon-action"
+                title="Перевернуть все живые плитки (Ctrl+F)"
+                aria-label="Перевернуть все плитки"
+                onClick={handleFlipAllTiles}
+              >
+                <RotateCw size={18} />
+              </button>
+
+              <button
+                type="button"
+                className="metro-icon-action"
+                title="Панель Charms Bar"
+                aria-label="Открыть панель Charms Bar"
+                onClick={() => setCharmsOpen((v) => !v)}
+              >
+                <Menu size={18} />
+              </button>
+            </div>
+          </header>
+
+          {/* Main Content */}
+          {view === 'start' && (
+            <>
+              {settings.showHeroBanner && (
+                <div className="metro-hero-wrap">
+                  <div className="metro-hero-banner">
+                    <div className="metro-hero-main">
+                      <MinecraftBlockIcon type={activeInstance?.iconType || 'grass'} size={52} />
+                      <div style={{ minWidth: 0 }}>
+                        <div className="metro-hero-title">
+                          {activeInstance ? activeInstance.name : 'Готов к игре — выберите или найдите сборку'}
+                        </div>
+                        <div className="metro-hero-meta">
+                          {activeInstance ? (
+                            <>
+                              <span className="metro-meta-chip">
+                                {activeInstance.loader.toUpperCase()} {activeInstance.version}
+                              </span>
+                              <span className="metro-meta-chip">
+                                RAM {(settings.ramMb / 1024).toFixed(1)} ГБ · {settings.gcPreset}
+                              </span>
+                              <span className="metro-meta-chip">
+                                {settings.resolutionWidth}×{settings.resolutionHeight}
+                              </span>
+                            </>
+                          ) : (
+                            <span>
+                              Нажмите «Сканировать .minecraft», чтобы импортировать реальные установки, или создайте
+                              новую сборку.
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="metro-hero-actions">
+                      {activeInstance ? (
+                        <button
+                          type="button"
+                          className="metro-play-cta"
+                          disabled={launchState.running}
+                          onClick={() => handleLaunch(activeInstance)}
+                        >
+                          <Play size={17} fill="currentColor" />
+                          {launchState.running ? `${launchState.progress}% · Запуск...` : 'Играть сейчас'}
+                        </button>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            className="metro-btn"
+                            onClick={() => handleScanRealInstances()}
+                            disabled={scanningInstances}
+                          >
+                            <FolderSearch size={15} />
+                            {scanningInstances ? 'Сканирование...' : 'Сканировать .minecraft'}
+                          </button>
+                          <button
+                            type="button"
+                            className="metro-play-cta"
+                            onClick={() => openCreateInstance()}
+                          >
+                            <Zap size={16} />
+                            Создать сборку
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <main ref={scrollerRef} className="metro-start-scroller" aria-label="Экран Пуск с живыми плитками">
             {/* Group 1: Играть */}
             <section className="metro-group" aria-labelledby="group-play">
               {settings.showGroupHeaders && (
@@ -1812,6 +2191,7 @@ export const App: React.FC = () => {
           settings={settings}
           onUpdateSettings={updateSettings}
           systemInfo={systemInfo}
+          viewportInfo={viewportInfo}
           tileOverrides={tileOverrides}
           onRestoreTile={(tileId) => {
             setTileOverrides((prev) => ({
@@ -1915,6 +2295,50 @@ export const App: React.FC = () => {
             pushToast('Логи скопированы', `Скопировано строк: ${logs.length}.`);
           }}
         />
+      )}
+
+        </div>
+      </div>
+
+      {/* Command Palette (Ctrl+K) */}
+      <CommandPalette
+        open={cmdOpen}
+        onClose={() => setCmdOpen(false)}
+        instances={instances}
+        activeThemeId={settings.themeId}
+        onLaunchInstance={handleLaunch}
+        onSelectTheme={(themeId) => {
+          const found = METRO_THEMES.find((t) => t.id === themeId);
+          updateSettings({
+            themeId,
+            patternId: found ? found.defaultPattern : settings.patternId,
+            customAccent: '',
+          });
+          sfx('select');
+        }}
+        onNavigate={(targetView) => {
+          sfx('click');
+          setView(targetView);
+        }}
+        onScanInstances={() => handleScanRealInstances()}
+        onFlipAllTiles={handleFlipAllTiles}
+        onOpenGameDir={handleOpenGameDir}
+        onCreateInstance={() => openCreateInstance()}
+      />
+
+      {/* Live Rust Modrinth Download Progress */}
+      {downloadProgress && (
+        <div className="download-progress-banner" role="status" aria-live="polite">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12.5 }}>
+            <strong style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 240 }}>
+              {downloadProgress.fileName}
+            </strong>
+            <span>{downloadProgress.percent}%</span>
+          </div>
+          <div className="download-progress-track">
+            <div className="download-progress-fill" style={{ width: `${downloadProgress.percent}%` }} />
+          </div>
+        </div>
       )}
 
       {/* Metro Bottom App Bar (works for ALL tiles!) */}

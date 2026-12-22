@@ -154,6 +154,31 @@ export const ThemeIcon: React.FC<{ iconId: ThemeIconId; size?: number }> = ({
           <circle cx="24" cy="24" r="5" fill="#FFE6EE" />
         </svg>
       );
+    case 'rust-forge':
+      return (
+        <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="18" fill="#1C0B06" stroke="#F46623" strokeWidth="3" />
+          <circle cx="24" cy="24" r="11" fill="none" stroke="#FFB35C" strokeWidth="2.5" strokeDasharray="5 3" />
+          <polygon points="24,13 33,24 24,35 15,24" fill="#F46623" />
+          <circle cx="24" cy="24" r="4" fill="#FFF5EE" />
+        </svg>
+      );
+    case 'nordic-aurora':
+      return (
+        <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
+          <defs>
+            <linearGradient id="auroraGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#2DFFC4" />
+              <stop offset="55%" stopColor="#38BDF8" />
+              <stop offset="100%" stopColor="#818CF8" />
+            </linearGradient>
+          </defs>
+          <rect x="4" y="4" width="40" height="40" rx="6" fill="#061726" stroke="#2DFFC4" strokeWidth="1.8" />
+          <path d="M6 28 Q16 10 26 22 T42 16 L42 36 L6 36 Z" fill="url(#auroraGrad)" opacity="0.88" />
+          <circle cx="14" cy="12" r="1.8" fill="#FFFFFF" />
+          <circle cx="34" cy="11" r="1.4" fill="#CFFAFE" />
+        </svg>
+      );
     case 'deep-void':
     default:
       return (

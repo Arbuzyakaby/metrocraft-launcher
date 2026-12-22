@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bell,
   Cpu,
@@ -8,22 +8,30 @@ import {
   Gamepad2,
   Globe,
   Grid2x2,
+  Keyboard,
+  Monitor,
   Palette,
   RotateCcw,
   RotateCw,
+  Search,
   Upload,
   Volume2,
+  Zap,
 } from 'lucide-react';
 import { METRO_THEMES } from '../data/themes';
 import { SYSTEM_TILE_DEFAULTS, type SystemTileId } from '../data/defaults';
+import { detectJavaInstallations } from '../services/launcherBridge';
 import type {
   CornerStyle,
+  DisplayDensity,
   FontFamilyPreset,
   GcPreset,
+  JavaInstallation,
   LauncherSettings,
   LiveAnimation,
   LogVerbosity,
   PatternId,
+  PerformanceProfile,
   PostLaunchAction,
   ProxyMode,
   SystemInfo,
@@ -34,11 +42,13 @@ import { ThemeIcon } from './ThemeIcons';
 
 export type SettingsTab =
   | 'themes'
+  | 'display'
   | 'tiles'
   | 'java'
   | 'game'
   | 'network'
   | 'audio'
+  | 'controls'
   | 'system';
 
 interface SettingsViewProps {
@@ -46,6 +56,7 @@ interface SettingsViewProps {
   settings: LauncherSettings;
   onUpdateSettings: (patch: Partial<LauncherSettings>) => void;
   systemInfo: SystemInfo;
+  viewportInfo: { width: number; height: number; dpr: number; detectedTier: string };
   tileOverrides: Record<string, TileCustomConfig>;
   onRestoreTile: (tileId: string) => void;
   onResetAllTileOverrides: () => void;
@@ -103,6 +114,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   settings,
   onUpdateSettings,
   systemInfo,
+  viewportInfo,
   tileOverrides,
   onRestoreTile,
   onResetAllTileOverrides,
@@ -116,10 +128,73 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 }) => {
   const [tab, setTab] = useState<SettingsTab>(initialTab);
   const [themeFilter, setThemeFilter] = useState<'all' | ThemeCategory>('all');
+  const [detectedJavas, setDetectedJavas] = useState<JavaInstallation[]>([]);
+  const [scanningJava, setScanningJava] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    setTab(initialTab);
+  }, [initialTab]);
 
   const maxRamMb = Math.max(2048, Math.min(24576, Math.floor((systemInfo.totalRamMb * 0.8) / 512) * 512));
   const clampedRamMb = Math.min(settings.ramMb, maxRamMb);
+
+  const handleScanJava = async () => {
+    setScanningJava(true);
+    try {
+      const list = await detectJavaInstallations();
+      setDetectedJavas(list);
+    } finally {
+      setScanningJava(false);
+    }
+  };
+
+  const applyPerformanceProfile = (profile: PerformanceProfile) => {
+    if (profile === 'esports') {
+      onUpdateSettings({
+        performanceProfile: profile,
+        ramMb: Math.min(6144, maxRamMb),
+        minRamMb: 2048,
+        gcPreset: 'ZGC',
+        jvmArgs: '-XX:+UseZGC -XX:+ZGenerational -XX:+AlwaysPreTouch',
+        cpuPriority: 'high',
+        gpuPreference: 'dedicated',
+      });
+    } else if (profile === 'shaders-2k') {
+      onUpdateSettings({
+        performanceProfile: profile,
+        ramMb: Math.min(8192, maxRamMb),
+        minRamMb: 4096,
+        gcPreset: 'G1GC',
+        jvmArgs: AIKAR_FLAGS,
+        resolutionWidth: 2560,
+        resolutionHeight: 1440,
+        gpuPreference: 'dedicated',
+      });
+    } else if (profile === 'low-end') {
+      onUpdateSettings({
+        performanceProfile: profile,
+        ramMb: Math.min(2560, maxRamMb),
+        minRamMb: 512,
+        gcPreset: 'G1GC',
+        jvmArgs: '-XX:+UseG1GC -XX:MaxGCPauseMillis=50',
+        resolutionWidth: 1280,
+        resolutionHeight: 720,
+        reducedMotion: true,
+        glassBlur: false,
+      });
+    } else {
+      onUpdateSettings({
+        performanceProfile: 'balanced',
+        ramMb: Math.min(4096, maxRamMb),
+        minRamMb: 1024,
+        gcPreset: 'G1GC',
+        jvmArgs: '-XX:+UnlockExperimentalVMOptions -XX:+UseG1GC',
+        cpuPriority: 'normal',
+        gpuPreference: 'auto',
+      });
+    }
+  };
 
   const filteredThemes = useMemo(
     () => (themeFilter === 'all' ? METRO_THEMES : METRO_THEMES.filter((t) => t.category === themeFilter)),
@@ -132,13 +207,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   );
 
   const navItems: Array<{ id: SettingsTab; label: string; icon: React.ReactNode }> = [
-    { id: 'themes', label: 'Темы и внешний вид', icon: <Palette size={18} /> },
+    { id: 'themes', label: 'Темы (16) и стиль', icon: <Palette size={18} /> },
+    { id: 'display', label: 'Экран и 2K / HiDPI', icon: <Monitor size={18} /> },
     { id: 'tiles', label: 'Плитки и Пуск', icon: <Grid2x2 size={18} /> },
-    { id: 'java', label: 'Java и ОЗУ', icon: <Cpu size={18} /> },
+    { id: 'java', label: 'Java и профили', icon: <Cpu size={18} /> },
     { id: 'game', label: 'Игра и графика', icon: <Gamepad2 size={18} /> },
     { id: 'network', label: 'Сеть и загрузки', icon: <Globe size={18} /> },
     { id: 'audio', label: 'Звук и уведомления', icon: <Bell size={18} /> },
-    { id: 'system', label: 'Система и данные', icon: <Database size={18} /> },
+    { id: 'controls', label: 'Управление и авто', icon: <Keyboard size={18} /> },
+    { id: 'system', label: 'Система и Rust', icon: <Database size={18} /> },
   ];
 
   const handleFileImport = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -385,6 +462,132 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
           )}
 
+          {tab === 'display' && (
+            <div className="settings-section-stack">
+              <div className="settings-card">
+                <div className="settings-card-header">
+                  <div>
+                    <h3>Адаптация под 2K (QHD) и HiDPI экраны</h3>
+                    <p>
+                      Чёткое масштабирование без размытия, адаптивное число рядов плиток и оптимальная ширина
+                      контента для 2560×1440 и 4K дисплеев.
+                    </p>
+                  </div>
+                  <span className="metro-meta-chip">
+                    {viewportInfo.width}×{viewportInfo.height} · DPR {viewportInfo.dpr.toFixed(2)} ·{' '}
+                    {viewportInfo.detectedTier}
+                  </span>
+                </div>
+
+                <div className="settings-grid-2">
+                  <div className="metro-field">
+                    <label htmlFor="set-density">Плотность интерфейса (экранный профиль)</label>
+                    <select
+                      id="set-density"
+                      className="metro-select"
+                      value={settings.displayDensity}
+                      onChange={(e) => onUpdateSettings({ displayDensity: e.target.value as DisplayDensity })}
+                    >
+                      <option value="auto">Авто (под текущий монитор)</option>
+                      <option value="compact">Компактный (ноутбуки / 720p–1080p)</option>
+                      <option value="standard">Стандартный (Full HD 1080p)</option>
+                      <option value="qhd-2k">2K QHD (2560×1440 · крупный чёткий UI)</option>
+                      <option value="uhd-4k">4K UHD / Ultrawide (3840×2160)</option>
+                    </select>
+                  </div>
+
+                  <div className="metro-field">
+                    <label htmlFor="set-pano-rows">Рядов плиток на экране «Пуск»</label>
+                    <select
+                      id="set-pano-rows"
+                      className="metro-select"
+                      value={String(settings.panoramaRows)}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        onUpdateSettings({
+                          panoramaRows: val === 'auto' ? 'auto' : (Number(val) as 3 | 4 | 5),
+                        });
+                      }}
+                    >
+                      <option value="auto">Авто (3 ряда на 1080p, 4 ряда на 2K, 5 на 4K)</option>
+                      <option value="3">3 ряда (Классический Metro)</option>
+                      <option value="4">4 ряда (Оптимально для 2K / 1440p)</option>
+                      <option value="5">5 рядов (Для 4K / высоких экранов)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="metro-field">
+                  <label>
+                    Точный масштаб типографики и элементов: <strong>{settings.uiScale}%</strong>
+                  </label>
+                  <input
+                    type="range"
+                    min={80}
+                    max={150}
+                    step={5}
+                    value={settings.uiScale}
+                    onChange={(e) => onUpdateSettings({ uiScale: Number(e.target.value) })}
+                    style={{ accentColor: 'var(--metro-accent)' }}
+                  />
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
+                    {[90, 100, 110, 120, 135].map((sc) => (
+                      <button
+                        key={sc}
+                        type="button"
+                        className={`metro-pill-tab ${settings.uiScale === sc ? 'active' : ''}`}
+                        onClick={() => onUpdateSettings({ uiScale: sc })}
+                      >
+                        {sc}%
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <ToggleRow
+                  label="Автоматическая адаптация под 2K и 4K экраны"
+                  desc="Автоматически увеличивает размер плиток, отступы и число рядов на экранах ≥ 2300×1200."
+                  checked={settings.autoScale2k}
+                  onChange={() => onUpdateSettings({ autoScale2k: !settings.autoScale2k })}
+                />
+              </div>
+
+              <div className="settings-card">
+                <h3>Макет интерфейса Metro 2.0 и эффекты</h3>
+                <ToggleRow
+                  label="Панель быстрого запуска (Hero Banner) на «Пуск»"
+                  desc="Отображает активную сборку, кнопку мгновенного запуска и параметры JVM."
+                  checked={settings.showHeroBanner}
+                  onChange={() => onUpdateSettings({ showHeroBanner: !settings.showHeroBanner })}
+                />
+                <ToggleRow
+                  label="Живая телеметрия ПК (Rust sysinfo)"
+                  desc="Показывает загрузку CPU и ОЗУ в реальном времени в верхней панели."
+                  checked={settings.showTelemetryStrip}
+                  onChange={() => onUpdateSettings({ showTelemetryStrip: !settings.showTelemetryStrip })}
+                />
+                <ToggleRow
+                  label="Свёрнутая боковая панель навигации"
+                  desc="Оставляет только иконки в левом рельсе для максимального простора плиток."
+                  checked={settings.sidebarCollapsed}
+                  onChange={() => onUpdateSettings({ sidebarCollapsed: !settings.sidebarCollapsed })}
+                />
+                <ToggleRow
+                  label="Подсветка курсора Fluent Reveal на плитках"
+                  desc="Мягкий световой блик, следующий за указателем мыши по поверхности плиток."
+                  checked={settings.revealSpotlight}
+                  onChange={() => onUpdateSettings({ revealSpotlight: !settings.revealSpotlight })}
+                />
+                <ToggleRow
+                  label="Живое дыхание фонового градиента (Ambient Mesh)"
+                  desc="Плавное атмосферное движение цветовых пятен каждой из 16 тем."
+                  checked={settings.ambientMeshMotion}
+                  onChange={() => onUpdateSettings({ ambientMeshMotion: !settings.ambientMeshMotion })}
+                />
+              </div>
+            </div>
+          )}
+
           {tab === 'tiles' && (
             <div className="settings-section-stack">
               <div className="settings-card">
@@ -536,6 +739,86 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
           {tab === 'java' && (
             <div className="settings-section-stack">
+              <div className="settings-card">
+                <div className="settings-card-header">
+                  <div>
+                    <h3>Профили производительности в 1 клик</h3>
+                    <p>Мгновенно подбирают ОЗУ, сборщик мусора (GC), JVM-флаги и разрешение игры.</p>
+                  </div>
+                  <Zap size={18} style={{ color: 'var(--metro-accent)' }} />
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                  {(
+                    [
+                      ['balanced', 'Баланс (4 ГБ · G1GC)'],
+                      ['esports', 'Киберспорт FPS (6 ГБ · ZGC)'],
+                      ['shaders-2k', 'Шейдеры 2K (8 ГБ · Aikar + 1440p)'],
+                      ['low-end', 'Эконом / Слабый ПК (2.5 ГБ)'],
+                    ] as const
+                  ).map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      className={`metro-pill-tab ${settings.performanceProfile === id ? 'active' : ''}`}
+                      onClick={() => applyPerformanceProfile(id)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="settings-card">
+                <div className="settings-card-header">
+                  <div>
+                    <h3>Сканер установленных JDK (Rust)</h3>
+                    <p>Автоматически находит Eclipse Adoptium, Zulu, OpenJDK и Oracle JDK в системе.</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="metro-btn"
+                    onClick={handleScanJava}
+                    disabled={scanningJava}
+                  >
+                    <Search size={14} />
+                    {scanningJava ? 'Поиск...' : 'Найти все Java'}
+                  </button>
+                </div>
+                {detectedJavas.length > 0 && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    {detectedJavas.map((j) => (
+                      <div
+                        key={j.path}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: 12,
+                          padding: '8px 10px',
+                          background: 'rgba(255,255,255,0.05)',
+                          border: '1px solid rgba(255,255,255,0.1)',
+                          borderRadius: 'var(--ui-radius)',
+                        }}
+                      >
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontSize: 13, fontWeight: 600 }}>
+                            Java {j.version} · {j.vendor}
+                          </div>
+                          <div style={{ fontSize: 11, opacity: 0.68, wordBreak: 'break-all' }}>{j.path}</div>
+                        </div>
+                        <button
+                          type="button"
+                          className="metro-pill-tab"
+                          onClick={() => onUpdateSettings({ javaPath: j.path })}
+                        >
+                          Выбрать
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               <div className="settings-card">
                 <h3>Оперативная память (RAM)</h3>
                 <div className="metro-field">
@@ -994,8 +1277,148 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
           )}
 
+          {tab === 'controls' && (
+            <div className="settings-section-stack">
+              <div className="settings-card">
+                <h3>Горячие клавиши MetroCraft 2.0</h3>
+                <div className="settings-grid-2">
+                  {[
+                    ['Ctrl + K', 'Открыть палитру команд (поиск сборок, тем и действий)'],
+                    ['Ctrl + B', 'Свернуть / развернуть левую панель навигации'],
+                    ['Ctrl + F', 'Перевернуть все живые плитки в 3D'],
+                    ['Ctrl + `', 'Открыть консоль JVM и логи Rust'],
+                    ['ПКМ по плитке', 'Открыть нижнюю панель настройки плитки'],
+                    ['Esc', 'Закрыть окно / вернуться на экран «Пуск»'],
+                  ].map(([keys, desc]) => (
+                    <div
+                      key={keys}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 10,
+                        padding: '8px 12px',
+                        background: 'rgba(255,255,255,0.05)',
+                        border: '1px solid rgba(255,255,255,0.1)',
+                        borderRadius: 'var(--ui-radius)',
+                      }}
+                    >
+                      <span style={{ fontSize: 12.5, opacity: 0.85 }}>{desc}</span>
+                      <span className="metro-kbd" style={{ flexShrink: 0 }}>
+                        {keys}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="settings-card">
+                <h3>Навигация и автоматизация</h3>
+                <div className="metro-field">
+                  <label>
+                    Скорость горизонтальной прокрутки колёсиком:{' '}
+                    <strong>{settings.wheelScrollSpeed.toFixed(2)}×</strong>
+                  </label>
+                  <input
+                    type="range"
+                    min={0.5}
+                    max={2.5}
+                    step={0.1}
+                    value={settings.wheelScrollSpeed}
+                    onChange={(e) => onUpdateSettings({ wheelScrollSpeed: Number(e.target.value) })}
+                    style={{ accentColor: 'var(--metro-accent)' }}
+                  />
+                </div>
+
+                <div className="metro-field">
+                  <label>
+                    Интервал обновления телеметрии Rust (CPU/RAM):{' '}
+                    <strong>{settings.telemetryIntervalSec} сек</strong>
+                  </label>
+                  <input
+                    type="range"
+                    min={2}
+                    max={15}
+                    step={1}
+                    value={settings.telemetryIntervalSec}
+                    onChange={(e) => onUpdateSettings({ telemetryIntervalSec: Number(e.target.value) })}
+                    style={{ accentColor: 'var(--metro-accent)' }}
+                  />
+                </div>
+
+                <ToggleRow
+                  label="Автоматически сканировать .minecraft/versions при запуске"
+                  desc="Rust-сканер проверяет реальные установки Minecraft при каждом открытии лаунчера."
+                  checked={settings.autoScanOnStartup}
+                  onChange={() => onUpdateSettings({ autoScanOnStartup: !settings.autoScanOnStartup })}
+                />
+                <ToggleRow
+                  label="Подтверждать удаление сборок"
+                  checked={settings.confirmBeforeDelete}
+                  onChange={() => onUpdateSettings({ confirmBeforeDelete: !settings.confirmBeforeDelete })}
+                />
+              </div>
+
+              <div className="settings-card">
+                <h3>Хуки запуска (Pre-Launch / Post-Launch)</h3>
+                <div className="settings-grid-2">
+                  <div className="metro-field">
+                    <label htmlFor="set-pre-cmd">Команда перед запуском игры</label>
+                    <input
+                      id="set-pre-cmd"
+                      className="metro-input"
+                      placeholder="Например: скрипт бэкапа или профиль GPU"
+                      value={settings.preLaunchCommand}
+                      onChange={(e) => onUpdateSettings({ preLaunchCommand: e.target.value })}
+                    />
+                  </div>
+                  <div className="metro-field">
+                    <label htmlFor="set-post-cmd">Команда после выхода</label>
+                    <input
+                      id="set-post-cmd"
+                      className="metro-input"
+                      placeholder="Например: очистка кэша"
+                      value={settings.postLaunchCommand}
+                      onChange={(e) => onUpdateSettings({ postLaunchCommand: e.target.value })}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
           {tab === 'system' && (
             <div className="settings-section-stack">
+              <div className="settings-card">
+                <div className="settings-card-header">
+                  <div>
+                    <h3>Движок MetroCraft 2.0 (Rust + Tauri v2)</h3>
+                    <p>Нативный бэкенд на Rust: минимальное потребление ОЗУ, мгновенный старт и async-сеть.</p>
+                  </div>
+                  <span className="metro-rust-pill">{systemInfo.backend || 'Rust + Tauri v2'}</span>
+                </div>
+                <div className="settings-grid-3">
+                  <div>
+                    <div style={{ fontSize: 11, opacity: 0.65 }}>Процессор</div>
+                    <div style={{ fontSize: 13.5, fontWeight: 600, marginTop: 2 }}>
+                      {systemInfo.cpuBrand || `${systemInfo.cpuCount} ядер`}
+                    </div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: 11, opacity: 0.65 }}>Память системы</div>
+                    <div style={{ fontSize: 13.5, fontWeight: 600, marginTop: 2 }}>
+                      {(systemInfo.freeRamMb / 1024).toFixed(1)} / {(systemInfo.totalRamMb / 1024).toFixed(1)} ГБ
+                    </div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: 11, opacity: 0.65 }}>Платформа</div>
+                    <div style={{ fontSize: 13.5, fontWeight: 600, marginTop: 2 }}>
+                      {systemInfo.platform} ({systemInfo.arch}) · {systemInfo.hostname}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               <div className="settings-card">
                 <h3>Консоль и диагностика</h3>
                 <div className="settings-grid-2">

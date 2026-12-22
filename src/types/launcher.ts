@@ -49,7 +49,9 @@ export type ThemeIconId =
   | 'matrix-code'
   | 'deep-void'
   | 'emerald-craft'
-  | 'sunset-synth';
+  | 'sunset-synth'
+  | 'rust-forge'
+  | 'nordic-aurora';
 
 export interface MetroTheme {
   id: string;
@@ -61,12 +63,18 @@ export interface MetroTheme {
   bgStart: string;
   bgMid?: string;
   bgEnd: string;
+  bgMesh: string;
   accent: string;
   accentText: string;
   accentSecondary: string;
   patternColor: string;
   defaultPattern: PatternId;
   surfaceBg: string;
+  cardBg: string;
+  cardBorder: string;
+  glowColor: string;
+  railBg: string;
+  titlebarBg: string;
   textColor: string;
   tileRadius?: number;
   specialClass?: string;
@@ -180,12 +188,36 @@ export interface ModrinthSearchHit {
   latest_version?: string;
 }
 
+export interface DownloadProgress {
+  projectId: string;
+  fileName: string;
+  downloadedBytes: number;
+  totalBytes: number;
+  percent: number;
+}
+
+export interface JavaInstallation {
+  path: string;
+  version: string;
+  vendor: string;
+}
+
+export interface LiveTelemetry {
+  cpuUsagePercent: number;
+  usedRamMb: number;
+  totalRamMb: number;
+  freeRamMb: number;
+  processCount: number;
+}
+
 export type GcPreset = 'G1GC' | 'ZGC' | 'Shenandoah' | 'ParallelGC' | 'default';
 export type FontFamilyPreset = 'segoe' | 'mono' | 'geometric' | 'pixel';
 export type CornerStyle = 'sharp' | 'soft' | 'rounded';
 export type PostLaunchAction = 'keep' | 'minimize' | 'close';
 export type ProxyMode = 'none' | 'http' | 'socks5';
 export type LogVerbosity = 'info' | 'debug' | 'warn' | 'error';
+export type DisplayDensity = 'auto' | 'compact' | 'standard' | 'qhd-2k' | 'uhd-4k';
+export type PerformanceProfile = 'balanced' | 'esports' | 'shaders-2k' | 'low-end';
 
 export interface LauncherSettings {
   // Appearance & Themes
@@ -200,6 +232,16 @@ export interface LauncherSettings {
   glassBlur: boolean;
   reducedMotion: boolean;
   highContrast: boolean;
+  revealSpotlight: boolean;
+  ambientMeshMotion: boolean;
+
+  // Display & 2K / HiDPI Adaptation
+  displayDensity: DisplayDensity;
+  autoScale2k: boolean;
+  panoramaRows: 'auto' | 3 | 4 | 5;
+  sidebarCollapsed: boolean;
+  showHeroBanner: boolean;
+  showTelemetryStrip: boolean;
 
   // Tiles & Start Screen
   liveTilesEnabled: boolean;
@@ -222,6 +264,7 @@ export interface LauncherSettings {
   jvmArgs: string;
   cpuPriority: 'normal' | 'high' | 'realtime';
   gpuPreference: 'auto' | 'dedicated' | 'integrated';
+  performanceProfile: PerformanceProfile;
 
   // Game & Display
   gameDir: string;
@@ -255,7 +298,13 @@ export interface LauncherSettings {
   notifyOnLaunch: boolean;
   discordRpcEnabled: boolean;
 
-  // System & Console
+  // Controls, Automation & System
+  wheelScrollSpeed: number;
+  confirmBeforeDelete: boolean;
+  autoScanOnStartup: boolean;
+  telemetryIntervalSec: number;
+  preLaunchCommand: string;
+  postLaunchCommand: string;
   logVerbosity: LogVerbosity;
   maxLogLines: number;
   openConsoleOnError: boolean;
@@ -271,9 +320,11 @@ export interface SystemInfo {
   totalRamMb: number;
   freeRamMb: number;
   cpuCount: number;
+  cpuBrand?: string;
   defaultGameDir: string;
   javaVersion: string;
   javaPath: string;
+  backend?: string;
 }
 
 export interface MojangVersion {
@@ -315,84 +366,4 @@ export interface PersistedState {
   mods: ModItem[];
   settings: LauncherSettings;
   tileOverrides?: Record<string, TileCustomConfig>;
-}
-
-declare global {
-  interface Window {
-    metroApi?: {
-      isElectron: boolean;
-      window: {
-        minimize: () => Promise<void>;
-        maximize: () => Promise<boolean>;
-        isMaximized: () => Promise<boolean>;
-        onMaximizedChange: (callback: (isMax: boolean) => void) => () => void;
-        close: () => Promise<void>;
-      };
-      system: {
-        getInfo: () => Promise<SystemInfo>;
-      };
-      config: {
-        load: () => Promise<PersistedState | null>;
-        save: (data: PersistedState) => Promise<{ ok: boolean; error?: string }>;
-      };
-      fs: {
-        openGameDir: (dirPath?: string) => Promise<{ ok: boolean; path: string; error?: string }>;
-        openExternal: (url: string) => Promise<{ ok: boolean; error?: string }>;
-      };
-      fabric: {
-        getLoaders: () => Promise<FabricLoaderVersion[]>;
-        getGames: () => Promise<FabricGameVersion[]>;
-        installProfile: (payload: {
-          gameVersion: string;
-          loaderVersion: string;
-          gameDir?: string;
-        }) => Promise<{ ok: boolean; profileId?: string; path?: string; error?: string }>;
-      };
-      modrinth: {
-        search: (params: {
-          query: string;
-          projectType: 'mod' | 'shader' | 'resourcepack';
-          loader?: string;
-          limit?: number;
-        }) => Promise<{ hits: ModrinthSearchHit[]; total_hits: number }>;
-        install: (payload: {
-          projectId: string;
-          projectType: 'mod' | 'shader' | 'resourcepack';
-          loader?: string;
-          gameVersion?: string;
-          gameDir?: string;
-        }) => Promise<{ ok: boolean; fileName?: string; versionNumber?: string; path?: string; error?: string }>;
-      };
-      news: {
-        getWikiHtml: () => Promise<{ ok: boolean; html?: string; error?: string }>;
-      };
-      mc: {
-        getManifest: () => Promise<MojangManifest>;
-        scanInstances: (gameDir?: string) => Promise<{
-          ok: boolean;
-          instances: MinecraftInstance[];
-          scannedDir: string;
-          error?: string;
-        }>;
-        pingServer: (
-          host: string,
-          port?: number
-        ) => Promise<{
-          online: boolean;
-          latency?: number;
-          playersOnline?: number;
-          playersMax?: number;
-          version?: string;
-          motd?: string;
-          error?: string;
-        }>;
-        launch: (payload: {
-          instance: MinecraftInstance;
-          settings: LauncherSettings;
-          account: PlayerAccount;
-        }) => Promise<{ launched: boolean; mode: string; pid?: number; error?: string }>;
-        onLog: (callback: (entry: Omit<LogEntry, 'id'>) => void) => () => void;
-      };
-    };
-  }
 }

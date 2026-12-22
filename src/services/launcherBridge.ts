@@ -1,7 +1,13 @@
+import { invoke } from '@tauri-apps/api/core';
+import { listen, type UnlistenFn } from '@tauri-apps/api/event';
+import { getCurrentWindow } from '@tauri-apps/api/window';
 import type {
+  DownloadProgress,
   FabricGameVersion,
   FabricLoaderVersion,
+  JavaInstallation,
   LauncherSettings,
+  LiveTelemetry,
   LogEntry,
   MinecraftInstance,
   ModrinthSearchHit,
@@ -12,7 +18,8 @@ import type {
   SystemInfo,
 } from '../types/launcher';
 
-const STORAGE_KEY = 'metrocraft_launcher_state_v1';
+const STORAGE_KEY = 'metrocraft_launcher_state_v2';
+const LEGACY_STORAGE_KEY = 'metrocraft_launcher_state_v1';
 
 const FALLBACK_MANIFEST: MojangManifest = {
   latest: { release: '1.21.4', snapshot: '25w06a' },
@@ -35,31 +42,70 @@ const FALLBACK_MANIFEST: MojangManifest = {
   ],
 };
 
-export const isElectronEnv = (): boolean => Boolean(window.metroApi?.isElectron);
+export const isTauriEnv = (): boolean =>
+  typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+
+// Keep legacy alias so components referencing it continue working cleanly
+export const isElectronEnv = isTauriEnv;
 
 export async function getSystemInfo(): Promise<SystemInfo> {
-  if (window.metroApi) {
-    return await window.metroApi.system.getInfo();
+  if (isTauriEnv()) {
+    return await invoke<SystemInfo>('get_system_info');
   }
   return {
-    platform: 'win32',
-    arch: 'x64',
-    hostname: 'METRO-DESKTOP',
-    totalRamMb: 16384,
-    freeRamMb: 9240,
-    cpuCount: navigator.hardwareConcurrency || 8,
+    platform: 'windows',
+    arch: 'x86_64',
+    hostname: 'METRO-2K-WORKSTATION',
+    totalRamMb: 32768,
+    freeRamMb: 18420,
+    cpuCount: navigator.hardwareConcurrency || 12,
+    cpuBrand: 'Desktop CPU (Web Preview)',
     defaultGameDir: 'C:\\Users\\Player\\AppData\\Roaming\\.minecraft',
     javaVersion: '21.0.12 (Eclipse Adoptium)',
     javaPath: 'C:\\Program Files\\Eclipse Adoptium\\jdk-21\\bin\\java.exe',
+    backend: 'Rust + Tauri v2 (Web Preview)',
   };
 }
 
+export async function getLiveTelemetry(): Promise<LiveTelemetry> {
+  if (isTauriEnv()) {
+    return await invoke<LiveTelemetry>('get_live_telemetry');
+  }
+  const totalRamMb = 32768;
+  const usedRamMb = Math.round(11800 + Math.sin(Date.now() / 4000) * 900);
+  return {
+    cpuUsagePercent: Math.round((14 + Math.abs(Math.sin(Date.now() / 3200)) * 22) * 10) / 10,
+    usedRamMb,
+    totalRamMb,
+    freeRamMb: totalRamMb - usedRamMb,
+    processCount: 148,
+  };
+}
+
+export async function detectJavaInstallations(): Promise<JavaInstallation[]> {
+  if (isTauriEnv()) {
+    return await invoke<JavaInstallation[]>('detect_java_installations');
+  }
+  return [
+    {
+      path: 'C:\\Program Files\\Eclipse Adoptium\\jdk-21\\bin\\java.exe',
+      version: '21.0.12',
+      vendor: 'Eclipse Adoptium',
+    },
+    {
+      path: 'C:\\Program Files\\Eclipse Adoptium\\jdk-17\\bin\\java.exe',
+      version: '17.0.14',
+      vendor: 'Eclipse Adoptium',
+    },
+  ];
+}
+
 export async function loadPersistedState(): Promise<PersistedState | null> {
-  if (window.metroApi) {
-    return await window.metroApi.config.load();
+  if (isTauriEnv()) {
+    return await invoke<PersistedState | null>('load_config');
   }
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
     return raw ? (JSON.parse(raw) as PersistedState) : null;
   } catch {
     return null;
@@ -67,8 +113,8 @@ export async function loadPersistedState(): Promise<PersistedState | null> {
 }
 
 export async function savePersistedState(state: PersistedState): Promise<void> {
-  if (window.metroApi) {
-    await window.metroApi.config.save(state);
+  if (isTauriEnv()) {
+    await invoke('save_config', { data: state });
     return;
   }
   try {
@@ -80,8 +126,8 @@ export async function savePersistedState(state: PersistedState): Promise<void> {
 
 export async function fetchMojangManifest(): Promise<{ manifest: MojangManifest; source: 'live' | 'cache' }> {
   try {
-    if (window.metroApi) {
-      const data = await window.metroApi.mc.getManifest();
+    if (isTauriEnv()) {
+      const data = await invoke<MojangManifest>('get_mojang_manifest');
       return { manifest: data, source: 'live' };
     }
     const res = await fetch('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json', {
@@ -101,8 +147,8 @@ export async function scanRealInstances(gameDir?: string): Promise<{
   scannedDir: string;
   error?: string;
 }> {
-  if (window.metroApi?.mc?.scanInstances) {
-    return await window.metroApi.mc.scanInstances(gameDir);
+  if (isTauriEnv()) {
+    return await invoke('scan_instances', { gameDir: gameDir || null });
   }
   return {
     ok: true,
@@ -112,32 +158,42 @@ export async function scanRealInstances(gameDir?: string): Promise<{
 }
 
 export async function openGameDirectory(dirPath: string): Promise<{ ok: boolean; path: string; note?: string }> {
-  if (window.metroApi) {
-    return await window.metroApi.fs.openGameDir(dirPath);
+  if (isTauriEnv()) {
+    const res = await invoke<{ ok: boolean; path?: string; error?: string }>('open_game_dir', {
+      dirPath,
+    });
+    return { ok: res.ok, path: res.path || dirPath, note: res.error };
   }
   return {
     ok: true,
     path: dirPath,
-    note: 'В веб-режиме папка не открывается в Проводнике. Запустите Electron-версию (`npm run electron:dev`).',
+    note: 'В веб-превью папка не открывается в Проводнике. Запустите Rust-версию (`npm run tauri:dev`).',
   };
 }
 
 export async function pingServer(host: string, port = 25565) {
-  if (window.metroApi) {
-    return await window.metroApi.mc.pingServer(host, port);
+  if (isTauriEnv()) {
+    return await invoke<{
+      online: boolean;
+      latency?: number;
+      playersOnline?: number;
+      playersMax?: number;
+      version?: string;
+      motd?: string;
+      error?: string;
+    }>('ping_minecraft_server', { host, port });
   }
-  // Simulated ping in browser preview mode
-  await new Promise((r) => setTimeout(r, 380 + Math.random() * 350));
+  await new Promise((r) => setTimeout(r, 320 + Math.random() * 280));
   if (host === '127.0.0.1' || host === 'localhost') {
     return { online: false, error: 'Локальный сервер не отвечает' };
   }
   return {
     online: true,
-    latency: Math.round(28 + Math.random() * 45),
-    playersOnline: Math.round(1200 + Math.random() * 35000),
+    latency: Math.round(24 + Math.random() * 38),
+    playersOnline: Math.round(1400 + Math.random() * 36000),
     playersMax: 100000,
     version: '1.8 - 1.21.4',
-    motd: `${host} — онлайн (проверка в веб-превью)`,
+    motd: `${host} — онлайн (веб-превью)`,
   };
 }
 
@@ -146,23 +202,57 @@ export async function launchMinecraft(payload: {
   settings: LauncherSettings;
   account: PlayerAccount;
 }) {
-  if (window.metroApi) {
-    return await window.metroApi.mc.launch(payload);
+  if (isTauriEnv()) {
+    return await invoke<{ launched: boolean; mode: string; pid?: number; error?: string }>(
+      'launch_minecraft',
+      { payload }
+    );
   }
   return { launched: true, mode: 'alpha-preview' };
 }
 
 export function subscribeNativeLogs(cb: (entry: Omit<LogEntry, 'id'>) => void): () => void {
-  if (window.metroApi) {
-    return window.metroApi.mc.onLog(cb);
-  }
-  return () => {};
+  if (!isTauriEnv()) return () => {};
+  let unlisten: UnlistenFn | null = null;
+  let cancelled = false;
+  listen<Omit<LogEntry, 'id'>>('mc:log', (event) => {
+    if (!cancelled) cb(event.payload);
+  }).then((fn) => {
+    if (cancelled) {
+      fn();
+    } else {
+      unlisten = fn;
+    }
+  });
+  return () => {
+    cancelled = true;
+    unlisten?.();
+  };
+}
+
+export function subscribeDownloadProgress(cb: (progress: DownloadProgress) => void): () => void {
+  if (!isTauriEnv()) return () => {};
+  let unlisten: UnlistenFn | null = null;
+  let cancelled = false;
+  listen<DownloadProgress>('download:progress', (event) => {
+    if (!cancelled) cb(event.payload);
+  }).then((fn) => {
+    if (cancelled) {
+      fn();
+    } else {
+      unlisten = fn;
+    }
+  });
+  return () => {
+    cancelled = true;
+    unlisten?.();
+  };
 }
 
 export async function openExternalUrl(url: string): Promise<void> {
   if (!url.startsWith('https://')) return;
-  if (window.metroApi) {
-    await window.metroApi.fs.openExternal(url);
+  if (isTauriEnv()) {
+    await invoke('open_external_url', { url });
     return;
   }
   window.open(url, '_blank', 'noopener,noreferrer');
@@ -188,10 +278,10 @@ export async function fetchFabricData(): Promise<{
   ];
 
   try {
-    if (window.metroApi) {
+    if (isTauriEnv()) {
       const [loaders, games] = await Promise.all([
-        window.metroApi.fabric.getLoaders(),
-        window.metroApi.fabric.getGames(),
+        invoke<FabricLoaderVersion[]>('get_fabric_loaders'),
+        invoke<FabricGameVersion[]>('get_fabric_games'),
       ]);
       return { loaders: loaders.slice(0, 25), games, source: 'live' };
     }
@@ -213,8 +303,8 @@ export async function installFabricProfile(payload: {
   loaderVersion: string;
   gameDir: string;
 }): Promise<{ ok: boolean; profileId?: string; path?: string; note?: string; error?: string }> {
-  if (window.metroApi) {
-    return await window.metroApi.fabric.installProfile(payload);
+  if (isTauriEnv()) {
+    return await invoke('install_fabric_profile', { payload });
   }
   try {
     const url = `https://meta.fabricmc.net/v2/versions/loader/${encodeURIComponent(
@@ -226,7 +316,7 @@ export async function installFabricProfile(payload: {
     return {
       ok: true,
       profileId: data.id || `fabric-loader-${payload.loaderVersion}-${payload.gameVersion}`,
-      note: 'Профиль Fabric проверен через meta.fabricmc.net (для записи JSON на диск запустите Electron).',
+      note: 'Профиль Fabric проверен через meta.fabricmc.net (для записи JSON на диск запустите Rust-версию).',
     };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : String(err) };
@@ -239,8 +329,8 @@ export async function searchModrinth(params: {
   loader?: string;
   limit?: number;
 }): Promise<{ hits: ModrinthSearchHit[]; total_hits: number }> {
-  if (window.metroApi) {
-    return await window.metroApi.modrinth.search(params);
+  if (isTauriEnv()) {
+    return await invoke('search_modrinth', { params });
   }
   const facets: string[][] = [[`project_type:${params.projectType}`]];
   if (params.loader && params.projectType === 'mod') {
@@ -262,8 +352,8 @@ export async function installModrinthProject(payload: {
   loader?: string;
   gameDir: string;
 }): Promise<{ ok: boolean; fileName?: string; versionNumber?: string; path?: string; note?: string; error?: string }> {
-  if (window.metroApi) {
-    return await window.metroApi.modrinth.install(payload);
+  if (isTauriEnv()) {
+    return await invoke('install_modrinth_project', { payload });
   }
   try {
     const verUrl = new URL(`https://api.modrinth.com/v2/project/${encodeURIComponent(payload.projectId)}/version`);
@@ -288,7 +378,7 @@ export async function installModrinthProject(payload: {
       ok: true,
       fileName: file?.filename,
       versionNumber: latest?.version_number || 'latest',
-      note: 'Добавлено из Modrinth (скачивание файла на диск доступно в Electron-версии).',
+      note: 'Добавлено из Modrinth (скачивание файла на диск доступно в Rust-версии).',
     };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : String(err) };
@@ -355,8 +445,8 @@ function parseWikiNewsHtml(html: string): NewsItem[] {
 export async function fetchWikiNews(): Promise<{ items: NewsItem[]; source: 'live' | 'cache' }> {
   try {
     let html = '';
-    if (window.metroApi) {
-      const res = await window.metroApi.news.getWikiHtml();
+    if (isTauriEnv()) {
+      const res = await invoke<{ ok: boolean; html?: string; error?: string }>('get_wiki_news_html');
       if (res.ok && res.html) html = res.html;
     } else {
       const url =
@@ -380,10 +470,44 @@ export async function fetchWikiNews(): Promise<{ items: NewsItem[]; source: 'liv
 }
 
 export const windowControls = {
-  minimize: () => window.metroApi?.window.minimize(),
-  maximize: () => window.metroApi?.window.maximize(),
-  isMaximized: () => window.metroApi?.window.isMaximized() ?? Promise.resolve(false),
-  onMaximizedChange: (cb: (isMax: boolean) => void) =>
-    window.metroApi?.window.onMaximizedChange(cb) ?? (() => {}),
-  close: () => window.metroApi?.window.close(),
+  minimize: async () => {
+    if (isTauriEnv()) await getCurrentWindow().minimize();
+  },
+  maximize: async () => {
+    if (!isTauriEnv()) return false;
+    const win = getCurrentWindow();
+    await win.toggleMaximize();
+    return await win.isMaximized();
+  },
+  isMaximized: async () => {
+    if (!isTauriEnv()) return false;
+    return await getCurrentWindow().isMaximized();
+  },
+  startDragging: async () => {
+    if (isTauriEnv()) await getCurrentWindow().startDragging();
+  },
+  onMaximizedChange: (cb: (isMax: boolean) => void) => {
+    if (!isTauriEnv()) return () => {};
+    let unlisten: UnlistenFn | null = null;
+    let cancelled = false;
+    const win = getCurrentWindow();
+    win.onResized(async () => {
+      if (cancelled) return;
+      const isMax = await win.isMaximized();
+      cb(isMax);
+    }).then((fn) => {
+      if (cancelled) {
+        fn();
+      } else {
+        unlisten = fn;
+      }
+    });
+    return () => {
+      cancelled = true;
+      unlisten?.();
+    };
+  },
+  close: async () => {
+    if (isTauriEnv()) await getCurrentWindow().close();
+  },
 };

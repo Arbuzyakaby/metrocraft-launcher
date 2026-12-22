@@ -1,11 +1,11 @@
-# MetroCraft Launcher
+# MetroCraft Launcher 2.0 — Rust Edition
 
 <div align="center">
 
-**Современный Minecraft-лаунчер в стиле Metro UI с живыми 3D-плитками, 14 темами оформления, мастером первоначальной настройки и расширенным центром настроек.**
+**Глобальное обновление 2.0: нативный движок на Rust + Tauri v2, кардинально переработанный интерфейс Metro 2.0, 16 обновлённых тем оформления, палитра команд (`Ctrl+K`), живая телеметрия ПК и полная адаптация под 2K (2560×1440) / 4K HiDPI экраны.**
 
-[![Version](https://img.shields.io/badge/version-1.1.0-00ABA9?style=for-the-badge)](https://github.com/Arbuzyakaby/metrocraft-launcher/releases/latest)
-[![Electron](https://img.shields.io/badge/Electron-36-47848F?style=for-the-badge&logo=electron&logoColor=white)](https://www.electronjs.org/)
+[![Version](https://img.shields.io/badge/version-2.0.0-F46623?style=for-the-badge)](https://github.com/Arbuzyakaby/metrocraft-launcher/releases/latest)
+[![Rust](https://img.shields.io/badge/Rust-Tauri%20v2-DE5A22?style=for-the-badge&logo=rust&logoColor=white)](https://tauri.app/)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
@@ -15,51 +15,33 @@
 
 ---
 
-## Что нового в 1.1
+## Что нового в глобальном обновлении 2.0
 
-- **Мастер первоначальной настройки (Onboarding)** — пошаговая настройка профиля, темы, папки `.minecraft`, сканирования сборок и ОЗУ при первом запуске.
-- **Только реальные сборки** — убраны все моковые сборки; добавлен нативный сканер `.minecraft/versions` для автоматического обнаружения реальных установок (Vanilla, Fabric, Forge, NeoForge, Quilt).
-- **Улучшенная читаемость и перенос строк** — адаптивный контрастный текст на ярких акцентах (включая *Киберпанк Неон*, *Frutiger Aero*, *Арт-Деко*), подложка-градиент для подписей плиток и аккуратный 2-строчный перенос без обрезки слов.
-- **Установочная и портативная сборки** — готовые `MetroCraft-Launcher-1.1.0-Setup.exe` и `MetroCraft-Launcher-1.1.0-Portable.exe` в [Releases](https://github.com/Arbuzyakaby/metrocraft-launcher/releases/latest).
-
-## Ключевые возможности
-
-- **14 уникальных тем с векторными SVG-иконками** — классические Metro-темы и нестандартные стили (*Киберпанк Неон*, *Frutiger Aero*, *Инженерный Чертёж*, *Голограмма Призма*, *Арт-Деко Золото*, *Терминал ЭЛТ 1984*, *Матрица Фосфор*, *Синтвейв Закат*, *Обсидиан и Лава*, *Арктический Лёд*, *Сакура Вейпор*, *Глубинный Энд*).
-- **Живые 3D-плитки с переворотом** — автоматический и ручной 3D-переворот по осям `Y` и `X`, слайд и шторка (`Peek`), настраиваемая обратная сторона каждой плитки.
-- **Полная настраиваемость каждой плитки** — ПКМ по любой плитке открывает панель действий: переворот, размер (`1×1`, `2×1`, `1×2`, `2×2`), анимация, стиль поверхности (`solid`, `gradient`, `glass`, `neon`, `outline`), 20 цветов + свой HEX, прозрачность и заметка на обороте.
-- **Центр настроек (7 разделов, 45+ параметров)** — темы и узоры, плитки, Java/RAM/GC и Aikar's Flags, графика, сеть и прокси, синтезированные звуки Metro UI, экспорт/импорт конфигурации в JSON.
-
----
-
-## Скриншоты
-
-### Новое в 1.1: Мастер настройки и чистый экран «Пуск»
-| Первоначальная настройка (1.1) | Экран «Пуск» (только реальные сборки + перенос строк) |
-| :---: | :---: |
-| ![Первоначальная настройка](docs/screenshots/v1_1_onboarding.png) | ![Экран Пуск 1.1](docs/screenshots/v1_1_start.png) |
-
-### Сравнение: До (Alpha 0.1) и После (Global Update)
-| До (Alpha 0.1) | После (Global Update) |
-| :---: | :---: |
-| ![Настройки До](docs/screenshots/before_2_settings.png) | ![Центр настроек После](docs/screenshots/after_2_settings.png) |
-| ![ПКМ по плитке До](docs/screenshots/before_3_tile_action.png) | ![3D-переворот и Киберпанк После](docs/screenshots/after_3_tile_action.png) |
+- **Переписано на Rust (Tauri v2)** — отказ от тяжёлого Electron в пользу нативного асинхронного бэкенда на Rust (`tokio`, `reqwest`, `sysinfo`). Мгновенный запуск, минимальное потребление ОЗУ, нативный SLP 1.7+ пинг серверов, потоковая загрузка модов с прогресс-баром, автопоиск всех установленных JDK и потоковые логи JVM.
+- **Кардинальный редизайн интерфейса Metro 2.0** — левая акриловая панель навигации (Navigation Rail) со сворачиванием (`Ctrl+B`), верхний **Hero Quick-Play Banner** с мгновенным запуском активной сборки, живой индикатор загрузки CPU/RAM от Rust `sysinfo`, подсветка курсора **Fluent Reveal** на плитках и быстрый переключатель тем в шапке.
+- **Переработка всех 14 тем + 2 новые (итого 16 тем)** — каждая тема получила многослойный `Ambient Mesh` градиент, индивидуальные карточки, свечения и спецэффекты. Добавлены две новые фирменные темы: **Ржавый Металл · Rust** и **Северное Сияние (Nordic Aurora)**.
+- **Корректная адаптация под 2K (2560×1440) и 4K HiDPI** — автоматическое определение разрешения и DPR, чёткое масштабирование без размытия, 4–5 рядов плиток на 2K/4K мониторах, профили плотности интерфейса (`Авто`, `Компактный`, `1080p`, `2K QHD`, `4K UHD`) и оптимальная ширина контента.
+- **Расширенный Центр настроек (9 разделов, 65+ параметров)** — новые разделы **«Экран и 2K / HiDPI»** и **«Управление и автоматизация»**, профили производительности в 1 клик (*Киберспорт FPS*, *Баланс*, *Шейдеры 2K*, *Эконом*), сканер JDK, настройка скорости прокрутки колёсиком и Pre/Post-Launch хуки.
+- **Палитра команд (`Ctrl+K`)** — мгновенный поиск и запуск сборок, переключение любой из 16 тем и вызов действий с клавиатуры.
 
 ---
 
 ## Сборка и запуск из исходников
+
+Требования: **Node.js 22+**, **Rust (stable)** и системные зависимости Tauri v2.
 
 ```bash
 git clone https://github.com/Arbuzyakaby/metrocraft-launcher.git
 cd metrocraft-launcher
 npm install
 
-# Режим разработки (Electron + Vite)
-npm run electron:dev
+# Режим разработки (Rust + Tauri v2 + Vite)
+npm run tauri:dev
 
-# Сборка установщика (Setup.exe) и портативной версии (Portable.exe)
-npm run dist:all
+# Проверка типов и юнит-тесты Rust
+npm run typecheck
+npm run rust:test
+
+# Релизная сборка (NSIS Setup + Portable)
+npm run tauri:build
 ```
-
-Готовые сборки появятся в папке `release/`:
-- `MetroCraft-Launcher-1.1.0-Setup.exe` — установочная версия (NSIS)
-- `MetroCraft-Launcher-1.1.0-Portable.exe` — портативная версия (запуск без установки)

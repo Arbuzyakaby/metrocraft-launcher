@@ -350,11 +350,21 @@ export const DEFAULT_SETTINGS: LauncherSettings = {
   customAccent: '',
   fontPreset: 'segoe',
   uiScale: 100,
-  cornerStyle: 'sharp',
-  tileGloss: 14,
+  cornerStyle: 'soft',
+  tileGloss: 18,
   glassBlur: true,
   reducedMotion: false,
   highContrast: false,
+  revealSpotlight: true,
+  ambientMeshMotion: true,
+
+  // Display & 2K / HiDPI Adaptation
+  displayDensity: 'auto',
+  autoScale2k: true,
+  panoramaRows: 'auto',
+  sidebarCollapsed: false,
+  showHeroBanner: true,
+  showTelemetryStrip: true,
 
   // Tiles & Start Screen
   liveTilesEnabled: true,
@@ -363,8 +373,8 @@ export const DEFAULT_SETTINGS: LauncherSettings = {
   hoverFlipEnabled: false,
   showFlipButton: true,
   tileTiltEnabled: true,
-  tileUnitPx: 126,
-  tileGapPx: 10,
+  tileUnitPx: 128,
+  tileGapPx: 12,
   showTileBadges: true,
   showTileLabels: true,
   showGroupHeaders: true,
@@ -377,6 +387,7 @@ export const DEFAULT_SETTINGS: LauncherSettings = {
   jvmArgs: '-XX:+UnlockExperimentalVMOptions -XX:+UseG1GC',
   cpuPriority: 'normal',
   gpuPreference: 'auto',
+  performanceProfile: 'balanced',
 
   // Game & Display
   gameDir: 'C:\\Users\\Player\\AppData\\Roaming\\.minecraft',
@@ -410,9 +421,15 @@ export const DEFAULT_SETTINGS: LauncherSettings = {
   notifyOnLaunch: true,
   discordRpcEnabled: true,
 
-  // System & Console
+  // Controls, Automation & System
+  wheelScrollSpeed: 1.15,
+  confirmBeforeDelete: true,
+  autoScanOnStartup: true,
+  telemetryIntervalSec: 4,
+  preLaunchCommand: '',
+  postLaunchCommand: '',
   logVerbosity: 'info',
-  maxLogLines: 300,
+  maxLogLines: 400,
   openConsoleOnError: false,
   hardwareAcceleration: true,
   quickNotes: 'База: X 412, Y 68, Z -1090 · Портал в Энд: X -820, Z 340',
@@ -426,13 +443,13 @@ export function createInitialLogs(): LogEntry[] {
       id: 'log-1',
       timestamp: now,
       level: 'info',
-      message: 'MetroCraft Launcher 1.1 инициализирован.',
+      message: 'MetroCraft Launcher 2.0 (Rust + Tauri v2) инициализирован.',
     },
     {
       id: 'log-2',
       timestamp: now,
       level: 'success',
-      message: 'Загружены 14 тем, 3D-переворот плиток, мастер настройки и сканер реальных сборок.',
+      message: 'Загружены 16 переработанных тем, палитра команд (Ctrl+K), 2K/HiDPI-адаптация и телеметрия Rust.',
     },
   ];
 }

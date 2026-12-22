@@ -117,6 +117,15 @@ export const MetroTile: React.FC<MetroTileProps> = ({
     );
   };
 
+  const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (noMotion) return;
+    const el = tileRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty('--mx', `${Math.round(e.clientX - rect.left)}px`);
+    el.style.setProperty('--my', `${Math.round(e.clientY - rect.top)}px`);
+  };
+
   const resetTilt = () => setTiltTransform('');
 
   const handleManualFlip = (e: React.MouseEvent) => {
@@ -162,6 +171,7 @@ export const MetroTile: React.FC<MetroTileProps> = ({
         aria-pressed={selected || undefined}
         onClick={onClick}
         onContextMenu={onContextMenu}
+        onPointerMove={handlePointerMove}
         onPointerDown={handlePointerDown}
         onPointerUp={resetTilt}
         onPointerCancel={resetTilt}

@@ -1,4 +1,4 @@
-name: Build & Release MetroCraft Launcher
+name: Build & Release MetroCraft Launcher 2.0 (Rust)
 
 on:
   push:
@@ -22,18 +22,46 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Install dependencies
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust Cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - name: Install frontend dependencies
         run: npm ci
 
-      - name: Typecheck & Build Installer + Portable
+      - name: Typecheck & Rust unit tests
         run: |
           npm run typecheck
-          npm run dist:all
+          cargo test --manifest-path src-tauri/Cargo.toml
+
+      - name: Build Tauri v2 Installer (NSIS) & Portable Binary
+        run: npm run tauri:build
+
+      - name: Prepare Release Artifacts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release | Out-Null
+          $ver = (Get-Content package.json | ConvertFrom-Json).version
+          $nsis = Get-ChildItem "src-tauri/target/release/bundle/nsis/*-setup.exe" | Select-Object -First 1
+          if ($nsis) {
+            Copy-Item $nsis.FullName "release/MetroCraft-Launcher-$ver-Setup.exe"
+          }
+          $portable = "src-tauri/target/release/metrocraft-launcher.exe"
+          if (Test-Path $portable) {
+            Copy-Item $portable "release/MetroCraft-Launcher-$ver-Portable.exe"
+          }
+          Get-ChildItem release
 
       - name: Upload Release Artifacts
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
+          name: "MetroCraft Launcher ${{ github.ref_name }} — Rust Edition"
+          generate_release_notes: true
           files: |
             release/*-Setup.exe
             release/*-Portable.exe

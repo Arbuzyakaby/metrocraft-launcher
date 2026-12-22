@@ -7,3 +7,4 @@ Thumbs.db
 .env
 .env.local
 release/
+src-tauri/target/
