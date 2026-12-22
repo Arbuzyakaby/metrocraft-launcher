@@ -1,4 +1,4 @@
-name: Build & Release MetroCraft Launcher 2.0 (Rust)
+name: Build & Release MetroCraft Launcher 2.1 (Rust)
 
 on:
   push:

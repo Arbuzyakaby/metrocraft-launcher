@@ -1,10 +1,10 @@
-# MetroCraft Launcher 2.0 — Rust Edition
+# MetroCraft Launcher 2.1 — Rust Edition
 
 <div align="center">
 
 **Глобальное обновление 2.0: нативный движок на Rust + Tauri v2, кардинально переработанный интерфейс Metro 2.0, 16 обновлённых тем оформления, палитра команд (`Ctrl+K`), живая телеметрия ПК и полная адаптация под 2K (2560×1440) / 4K HiDPI экраны.**
 
-[![Version](https://img.shields.io/badge/version-2.0.0-F46623?style=for-the-badge)](https://github.com/Arbuzyakaby/metrocraft-launcher/releases/latest)
+[![Version](https://img.shields.io/badge/version-2.1.0-F46623?style=for-the-badge)](https://github.com/Arbuzyakaby/metrocraft-launcher/releases/latest)
 [![Rust](https://img.shields.io/badge/Rust-Tauri%20v2-DE5A22?style=for-the-badge&logo=rust&logoColor=white)](https://tauri.app/)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)

@@ -286,7 +286,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
         <div className="cmd-palette-footer">
           <span>↑↓ навигация · Enter выполнить</span>
-          <span>MetroCraft 2.0 · Rust Engine</span>
+          <span>MetroCraft 2.1 · Rust Engine</span>
         </div>
       </div>
     </div>

@@ -10,7 +10,7 @@ use tauri::{AppHandle, Emitter};
 use super::minecraft::is_safe_segment;
 use super::system::default_minecraft_dir;
 
-const USER_AGENT: &str = "MetroCraftLauncher/2.0.0 (Rust; contact@metrocraft.local)";
+const USER_AGENT: &str = "MetroCraftLauncher/2.1.0 (Rust; contact@metrocraft.local)";
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]

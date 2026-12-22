@@ -11,7 +11,7 @@ use tokio::process::Command;
 
 use super::system::default_minecraft_dir;
 
-const USER_AGENT: &str = "MetroCraftLauncher/2.0.0 (Rust; Tauri)";
+const USER_AGENT: &str = "MetroCraftLauncher/2.1.0 (Rust; Tauri)";
 const MAX_SLP_BUFFER_BYTES: usize = 128 * 1024;
 
 #[derive(Debug, Clone, Serialize)]

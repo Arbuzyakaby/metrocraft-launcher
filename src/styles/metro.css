@@ -153,7 +153,7 @@ textarea {
 .metro-back-btn {
   width: 44px;
   height: 44px;
-  border-radius: 50%;
+  border-radius: 0px;
   border: 2px solid #ffffff;
   background: transparent;
   color: #ffffff;
@@ -767,7 +767,7 @@ textarea {
 .metro-appbar-circle {
   width: 40px;
   height: 40px;
-  border-radius: 50%;
+  border-radius: 0px;
   border: 2px solid #ffffff;
   display: grid;
   place-items: center;
@@ -1812,7 +1812,7 @@ dialog.metro-dialog::backdrop {
 }
 
 /* =========================================================
-   v1.1 — Onboarding Wizard & Enhanced Readability
+   Onboarding Wizard & Enhanced Readability
    ========================================================= */
 
 .onboarding-overlay {

@@ -1042,8 +1042,8 @@ export const App: React.FC = () => {
     } else if (action === 'share') {
       const currentInst = instances.find((i) => i.id === activeInstanceId) || instances[0];
       const text = currentInst
-        ? `MetroCraft 1.1 | Сборка: ${currentInst.name} (MC ${currentInst.version}, ${currentInst.loader}) | Тема: ${currentTheme.name}`
-        : `MetroCraft 1.1 | Тема: ${currentTheme.name} | Игрок: ${activeAccount.username}`;
+        ? `MetroCraft 2.1 | Сборка: ${currentInst.name} (MC ${currentInst.version}, ${currentInst.loader}) | Тема: ${currentTheme.name}`
+        : `MetroCraft 2.1 | Тема: ${currentTheme.name} | Игрок: ${activeAccount.username}`;
       navigator.clipboard?.writeText(text).catch(() => {});
       pushToast('Скопировано в буфер', 'Конфигурация лаунчера готова к отправке.');
     }
@@ -1255,7 +1255,7 @@ export const App: React.FC = () => {
       >
         <div className="metro-titlebar-brand">
           <span style={{ fontWeight: 700, color: '#fff' }}>MetroCraft</span>
-          <span className="metro-alpha-badge">2.0</span>
+          <span className="metro-alpha-badge">2.1</span>
           <span className="metro-rust-pill">Rust Engine</span>
         </div>
 
@@ -2781,7 +2781,7 @@ export const App: React.FC = () => {
         ))}
       </div>
 
-      {/* First-Run Onboarding Wizard (v1.1) */}
+      {/* First-Run Onboarding Wizard */}
       <OnboardingWizard
         open={hydrated && !settings.onboardingCompleted}
         settings={settings}

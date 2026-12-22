@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { MetroRamSlider } from './MetroRamSlider';
 import {
   Bell,
   Cpu,
@@ -821,47 +822,28 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
               <div className="settings-card">
                 <h3>Оперативная память (RAM)</h3>
-                <div className="metro-field">
-                  <label>
-                    Максимум ОЗУ (-Xmx): <strong>{(clampedRamMb / 1024).toFixed(1)} ГБ</strong> ({clampedRamMb} МБ)
-                  </label>
-                  <input
-                    type="range"
-                    min={1024}
-                    max={maxRamMb}
-                    step={512}
-                    value={clampedRamMb}
-                    onChange={(e) => onUpdateSettings({ ramMb: Number(e.target.value) })}
-                    style={{ accentColor: 'var(--metro-accent)' }}
-                  />
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
-                    {[2048, 4096, 6144, 8192, 12288]
-                      .filter((v) => v <= maxRamMb)
-                      .map((preset) => (
-                        <button
-                          key={preset}
-                          type="button"
-                          className={`metro-pill-tab ${clampedRamMb === preset ? 'active' : ''}`}
-                          onClick={() => onUpdateSettings({ ramMb: preset })}
-                        >
-                          {preset / 1024} ГБ
-                        </button>
-                      ))}
-                  </div>
-                </div>
+                <MetroRamSlider
+                  id="set-ram-max"
+                  label="Максимум ОЗУ (-Xmx)"
+                  valueMb={clampedRamMb}
+                  minMb={1024}
+                  maxMb={maxRamMb}
+                  stepMb={512}
+                  totalSystemRamMb={systemInfo.totalRamMb}
+                  onChange={(val) => onUpdateSettings({ ramMb: val })}
+                />
 
-                <div className="metro-field">
-                  <label>
-                    Стартовая ОЗУ (-Xms): <strong>{(settings.minRamMb / 1024).toFixed(1)} ГБ</strong>
-                  </label>
-                  <input
-                    type="range"
-                    min={512}
-                    max={Math.min(clampedRamMb, 8192)}
-                    step={512}
-                    value={Math.min(settings.minRamMb, clampedRamMb)}
-                    onChange={(e) => onUpdateSettings({ minRamMb: Number(e.target.value) })}
-                    style={{ accentColor: 'var(--metro-accent)' }}
+                <div style={{ marginTop: 18 }}>
+                  <MetroRamSlider
+                    id="set-ram-min"
+                    label="Стартовая ОЗУ (-Xms)"
+                    valueMb={Math.min(settings.minRamMb, clampedRamMb)}
+                    minMb={512}
+                    maxMb={Math.min(clampedRamMb, 8192)}
+                    stepMb={512}
+                    showPresets={false}
+                    showRecommendation={false}
+                    onChange={(val) => onUpdateSettings({ minRamMb: val })}
                   />
                 </div>
               </div>
@@ -1280,7 +1262,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           {tab === 'controls' && (
             <div className="settings-section-stack">
               <div className="settings-card">
-                <h3>Горячие клавиши MetroCraft 2.0</h3>
+                <h3>Горячие клавиши MetroCraft 2.1</h3>
                 <div className="settings-grid-2">
                   {[
                     ['Ctrl + K', 'Открыть палитру команд (поиск сборок, тем и действий)'],
@@ -1392,7 +1374,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <div className="settings-card">
                 <div className="settings-card-header">
                   <div>
-                    <h3>Движок MetroCraft 2.0 (Rust + Tauri v2)</h3>
+                    <h3>Движок MetroCraft 2.1 (Rust + Tauri v2)</h3>
                     <p>Нативный бэкенд на Rust: минимальное потребление ОЗУ, мгновенный старт и async-сеть.</p>
                   </div>
                   <span className="metro-rust-pill">{systemInfo.backend || 'Rust + Tauri v2'}</span>

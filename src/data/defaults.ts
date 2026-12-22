@@ -350,7 +350,7 @@ export const DEFAULT_SETTINGS: LauncherSettings = {
   customAccent: '',
   fontPreset: 'segoe',
   uiScale: 100,
-  cornerStyle: 'soft',
+  cornerStyle: 'sharp',
   tileGloss: 18,
   glassBlur: true,
   reducedMotion: false,
@@ -443,7 +443,7 @@ export function createInitialLogs(): LogEntry[] {
       id: 'log-1',
       timestamp: now,
       level: 'info',
-      message: 'MetroCraft Launcher 2.0 (Rust + Tauri v2) инициализирован.',
+      message: 'MetroCraft Launcher 2.1 (Rust + Tauri v2) инициализирован.',
     },
     {
       id: 'log-2',

@@ -15,7 +15,7 @@ pub struct WikiNewsResult {
 pub async fn get_wiki_news_html() -> WikiNewsResult {
     let url = "https://ru.minecraft.wiki/api.php?action=parse&text=%7B%7B%D0%9D%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D0%B8%7D%7D&prop=text&format=json";
     let client = match reqwest::Client::builder()
-        .user_agent("MetroCraftLauncher/2.0.0 (Rust; Tauri)")
+        .user_agent("MetroCraftLauncher/2.1.0 (Rust; Tauri)")
         .timeout(Duration::from_secs(9))
         .build()
     {

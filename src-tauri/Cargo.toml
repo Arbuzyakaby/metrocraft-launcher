@@ -1,7 +1,7 @@
 [package]
 name = "metrocraft-launcher"
-version = "2.0.0"
-description = "MetroCraft Launcher 2.0 — Next-Gen Metro UI Minecraft Launcher powered by Rust & Tauri v2"
+version = "2.1.0"
+description = "MetroCraft Launcher 2.1 — Next-Gen Metro UI Minecraft Launcher powered by Rust & Tauri v2"
 authors = ["Arbuzyakaby"]
 edition = "2021"
 

@@ -4,6 +4,7 @@ import { METRO_THEMES } from '../data/themes';
 import type { LauncherSettings, MinecraftInstance, PlayerAccount, SystemInfo } from '../types/launcher';
 import { PlayerHeadAvatar } from './MinecraftArt';
 import { ThemeIcon } from './ThemeIcons';
+import { MetroRamSlider } from './MetroRamSlider';
 
 interface OnboardingWizardProps {
   open: boolean;
@@ -60,7 +61,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
   };
 
   const stepTitles = [
-    'Добро пожаловать в MetroCraft 1.1',
+    'Добро пожаловать в MetroCraft 2.1',
     'Выберите тему и стиль',
     'Папка Minecraft, сборки и ОЗУ',
     'Всё готово к запуску!',
@@ -219,20 +220,16 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                 </div>
               </div>
 
-              <div className="metro-field">
-                <label>
-                  Оперативная память для Minecraft: <strong>{(clampedRamMb / 1024).toFixed(1)} ГБ</strong> (всего на ПК: {Math.round(systemInfo.totalRamMb / 1024)} ГБ)
-                </label>
-                <input
-                  type="range"
-                  min={1024}
-                  max={maxRamMb}
-                  step={512}
-                  value={clampedRamMb}
-                  onChange={(e) => onUpdateSettings({ ramMb: Number(e.target.value) })}
-                  style={{ accentColor: 'var(--metro-accent)', width: '100%' }}
-                />
-              </div>
+              <MetroRamSlider
+                id="onboarding-ram-slider"
+                label="Оперативная память для Minecraft (-Xmx)"
+                valueMb={clampedRamMb}
+                minMb={1024}
+                maxMb={maxRamMb}
+                stepMb={512}
+                totalSystemRamMb={systemInfo.totalRamMb}
+                onChange={(val) => onUpdateSettings({ ramMb: val })}
+              />
             </>
           )}
 
